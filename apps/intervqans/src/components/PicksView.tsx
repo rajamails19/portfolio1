@@ -1,5 +1,13 @@
 import { useMemo, useState } from "react";
-import { Code2, Gem, Image as ImageIcon, Lightbulb, StickyNote, ZoomIn } from "lucide-react";
+import {
+  Code2,
+  Gem,
+  Image as ImageIcon,
+  Lightbulb,
+  StickyNote,
+  Workflow,
+  ZoomIn,
+} from "lucide-react";
 import { handPicked, type Pick } from "@/content/hand-picked";
 import { conceptGroups } from "@/content/concepts-8020";
 import { ConceptCard } from "@/components/ConceptCard";
@@ -198,13 +206,18 @@ function findConcept(name: string) {
 
 // Concept picks get the full page width (like the 80-20 cards); everything else keeps the
 // two-column scrapbook layout. Consecutive picks of the same kind share one block.
+// Notes that share a `group` get their own block (so the liked scenarios sit together instead of
+// being spread over the scrapbook columns).
+type Segment = { concepts: boolean; group?: string; start: number; items: Pick[] };
+
 function toSegments(picks: Pick[]) {
-  const out: { concepts: boolean; start: number; items: Pick[] }[] = [];
+  const out: Segment[] = [];
   picks.forEach((p, i) => {
     const concepts = p.kind === "concept";
+    const group = p.kind === "note" ? p.group : undefined;
     const last = out[out.length - 1];
-    if (last && last.concepts === concepts) last.items.push(p);
-    else out.push({ concepts, start: i, items: [p] });
+    if (last && last.concepts === concepts && last.group === group) last.items.push(p);
+    else out.push({ concepts, group, start: i, items: [p] });
   });
   return out;
 }
@@ -244,6 +257,31 @@ export function PicksView() {
               );
             })}
           </ul>
+        ) : seg.group ? (
+          <section key={si} className="@container mt-12">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-gold to-ember text-primary-foreground shadow-glow">
+                <Workflow className="h-4 w-4" />
+              </span>
+              <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">
+                {seg.group}
+              </h2>
+              <span
+                aria-hidden
+                className="h-px flex-1 bg-gradient-to-r from-gold/40 to-transparent"
+              />
+            </div>
+            <ul className="grid items-start gap-6 @3xl:grid-cols-2">
+              {seg.items.map((pick, i) => {
+                if (pick.kind === "concept") return null;
+                return (
+                  <li key={i} className="min-w-0">
+                    <PickCard pick={pick} index={seg.start + i} onOpenImage={() => {}} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         ) : (
           <div key={si} className="@container mt-10">
             <ul className="columns-1 gap-6 @3xl:columns-2 @6xl:columns-3">

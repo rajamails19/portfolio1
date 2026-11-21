@@ -7,7 +7,8 @@ import type { Block } from "./types";
  *  - code:  language + code
  */
 export type Pick =
-  | { kind: "note"; title?: string; blocks: Block[] }
+  /** `group`: notes sharing a group name are shown together in their own labelled block. */
+  | { kind: "note"; title?: string; group?: string; blocks: Block[] }
   | { kind: "image"; src: string; alt: string; title?: string }
   | { kind: "code"; title?: string; language: string; code: string }
   /** Shown like an 80-20 card (name + one line), looked up by name from the 80-20 data. */
@@ -303,6 +304,7 @@ export const handPicked: Pick[] = [
   {
     kind: "note",
     title: "E2E: Self-checkout camera flags a suspicious scan",
+    group: "Real-time retail scenarios",
     blocks: [
       {
         type: "flow",
@@ -341,6 +343,7 @@ export const handPicked: Pick[] = [
   {
     kind: "note",
     title: "Jira: Keep the chatbot useful when the LLM provider is down",
+    group: "Real-time retail scenarios",
     blocks: [
       { type: "heading", content: "Story" },
       {

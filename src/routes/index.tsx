@@ -4,6 +4,13 @@ import { ArrowRight, Infinity as InfinityIcon, Menu, X } from "lucide-react";
 import aiAscendAcademyThumb from "@/assets/ai-ascend-academy-thumb.png";
 import aiLearnRajaThumb from "@/assets/ailearnraja-thumb.png";
 import abcNotesThumb from "@/assets/abc-notes-thumb.png";
+import aiEnggJobsThumb from "@/assets/external/aienggjobs-thumb.jpg";
+import groceryThumb from "@/assets/external/grocery-semantic-search-thumb.jpg";
+import pkosThumb from "@/assets/external/pkos-thumb.jpg";
+import acmeAskThumb from "@/assets/external/rag-access-demo-thumb.jpg";
+import lumenVaultThumb from "@/assets/external/gallery-prime-thumb.jpg";
+import lumenaryThumb from "@/assets/external/text-weaver-thumb.jpg";
+import reactDocsThumb from "@/assets/external/react-tutorial-platform-thumb.jpg";
 import captureThoughtsThumb from "@/assets/capture-thoughts-thumb.png";
 import chessForFunThumb from "@/assets/external/chess-for-fun-thumb.png";
 import dadQuizKidsThumb from "@/assets/external/dad-quiz-kids-thumb.png";
@@ -170,6 +177,49 @@ const projectPreviews = [
     href: "http://localhost:8120/",
     image: serverDashboardThumb,
     alt: "Stage server dashboard homepage preview",
+  },
+  // Newer apps, local links until each is deployed: swap the href for the Vercel URL then.
+  {
+    name: "AI Engg Jobs",
+    href: "http://localhost:8151/",
+    image: aiEnggJobsThumb,
+    alt: "AI Engg Jobs interview prep and company postings preview",
+  },
+  {
+    name: "Grocery Semantic Search",
+    href: "http://localhost:8160/",
+    image: groceryThumb,
+    alt: "Grocery semantic search demo preview",
+  },
+  {
+    name: "PKOS",
+    href: "http://localhost:3011/",
+    image: pkosThumb,
+    alt: "PKOS personal knowledge operating system preview",
+  },
+  {
+    name: "Acme Ask",
+    href: "http://localhost:3014/",
+    image: acmeAskThumb,
+    alt: "Acme Ask role-based access RAG demo preview",
+  },
+  {
+    name: "Lumen Vault",
+    href: "http://localhost:8170/",
+    image: lumenVaultThumb,
+    alt: "Lumen Vault photo and video gallery preview",
+  },
+  {
+    name: "Lumenary",
+    href: "http://localhost:8171/",
+    image: lumenaryThumb,
+    alt: "Lumenary text re-formatting reader preview",
+  },
+  {
+    name: "ReactDocs",
+    href: "http://localhost:8172/",
+    image: reactDocsThumb,
+    alt: "ReactDocs interactive React tutorial platform preview",
   },
 ];
 
