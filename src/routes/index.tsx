@@ -1,6 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowRight, Infinity as InfinityIcon, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Infinity as InfinityIcon,
+  Menu,
+  Minus,
+  Plus,
+  X,
+} from "lucide-react";
 import aiAscendAcademyThumb from "@/assets/ai-ascend-academy-thumb.png";
 import aiLearnRajaThumb from "@/assets/ailearnraja-thumb.png";
 import abcNotesThumb from "@/assets/abc-notes-thumb.png";
@@ -458,6 +465,70 @@ const kidsProjectPreviews = [
   },
 ];
 
+const favoriteStorageKey = "portfolio-raja-just-for-me";
+const favoriteChangeEvent = "portfolio-raja-favorites-changed";
+const defaultFavoriteHrefs = justForMeProjects.map((project) => project.href);
+const allProjectPreviews = uniqueProjectsByHref([
+  ...usingProjectPreviews,
+  ...projectPreviews,
+  ...externalProjectPreviews,
+  ...kidsProjectPreviews,
+]);
+
+function readFavoriteHrefs() {
+  if (typeof window === "undefined") return defaultFavoriteHrefs;
+
+  try {
+    const saved = window.localStorage.getItem(favoriteStorageKey);
+    if (saved === null) return defaultFavoriteHrefs;
+
+    const parsed: unknown = JSON.parse(saved);
+    return Array.isArray(parsed)
+      ? parsed.filter((href): href is string => typeof href === "string")
+      : defaultFavoriteHrefs;
+  } catch {
+    return defaultFavoriteHrefs;
+  }
+}
+
+function useFavoriteProjects() {
+  const [favoriteHrefs, setFavoriteHrefs] =
+    useState<string[]>(defaultFavoriteHrefs);
+
+  useEffect(() => {
+    const refreshFavorites = () => setFavoriteHrefs(readFavoriteHrefs());
+    refreshFavorites();
+    window.addEventListener("storage", refreshFavorites);
+    window.addEventListener(favoriteChangeEvent, refreshFavorites);
+
+    return () => {
+      window.removeEventListener("storage", refreshFavorites);
+      window.removeEventListener(favoriteChangeEvent, refreshFavorites);
+    };
+  }, []);
+
+  const saveFavorites = (nextFavorites: string[]) => {
+    window.localStorage.setItem(
+      favoriteStorageKey,
+      JSON.stringify(nextFavorites),
+    );
+    setFavoriteHrefs(nextFavorites);
+    window.dispatchEvent(new Event(favoriteChangeEvent));
+  };
+
+  return {
+    favoriteHrefs,
+    addFavorite: (href: string) => {
+      if (!favoriteHrefs.includes(href)) {
+        saveFavorites([...favoriteHrefs, href]);
+      }
+    },
+    removeFavorite: (href: string) => {
+      saveFavorites(favoriteHrefs.filter((favorite) => favorite !== href));
+    },
+  };
+}
+
 function isLocalUrl(href: string) {
   return (
     href.startsWith("http://localhost") || href.startsWith("http://127.0.0.1")
@@ -491,6 +562,7 @@ function LandingPage() {
 
 function Hero() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const favorites = useFavoriteProjects();
   return (
     <section
       className="relative overflow-hidden pb-24 pt-0 lg:pb-28 lg:pt-8 xl:pt-12"
@@ -639,7 +711,11 @@ function Hero() {
 
         <div className="mt-16 grid gap-5 md:grid-cols-3">
           {heroProjects.map((project) => (
-            <ProjectPreview key={project.name} project={project} />
+            <ProjectPreview
+              key={project.name}
+              project={project}
+              favorites={favorites}
+            />
           ))}
         </div>
       </div>
@@ -648,6 +724,8 @@ function Hero() {
 }
 
 export function UsingProjects() {
+  const favorites = useFavoriteProjects();
+
   return (
     <section id="using" className="relative overflow-hidden bg-white py-24">
       <div
@@ -681,7 +759,7 @@ export function UsingProjects() {
         <div className="grid gap-5 md:grid-cols-6">
           {uniqueUsingProjectPreviews.map((project, index) => (
             <div key={project.name} className={getUsingGridClass(index)}>
-              <UsingProjectPreview project={project} />
+              <UsingProjectPreview project={project} favorites={favorites} />
             </div>
           ))}
         </div>
@@ -691,12 +769,18 @@ export function UsingProjects() {
 }
 
 export function JustForMeProjects() {
+  const { favoriteHrefs } = useFavoriteProjects();
+  const favoriteProjects = favoriteHrefs
+    .map((href) => allProjectPreviews.find((project) => project.href === href))
+    .filter((project): project is ProjectTile => project !== undefined);
+
   return (
     <CuratedProjectShelf
       eyebrow="Just for Me"
       title="My quickest shortcuts"
-      description="The projects I want closest at hand, kept together in one focused shelf."
-      projects={justForMeProjects}
+      description="Apps saved with + stay here until you remove them with −."
+      projects={favoriteProjects}
+      emptyMessage="Nothing saved yet. Tap + on any app card to keep it here for later."
     />
   );
 }
@@ -735,12 +819,16 @@ function CuratedProjectShelf({
   title,
   description,
   projects,
+  emptyMessage,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   projects: readonly ProjectTile[];
+  emptyMessage?: string;
 }) {
+  const favorites = useFavoriteProjects();
+
   return (
     <section className="relative overflow-hidden bg-white py-24">
       <div
@@ -770,11 +858,21 @@ function CuratedProjectShelf({
           </div>
         </ScrollReveal>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {projects.map((project) => (
-            <UsingProjectPreview key={project.name} project={project} />
-          ))}
-        </div>
+        {projects.length > 0 ? (
+          <div className="grid gap-5 md:grid-cols-3">
+            {projects.map((project) => (
+              <UsingProjectPreview
+                key={project.name}
+                project={project}
+                favorites={favorites}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-black/20 bg-white/70 px-6 py-10 text-center text-sm text-muted-foreground">
+            {emptyMessage ?? "No projects in this shelf yet."}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -788,40 +886,88 @@ function getUsingGridClass(index: number) {
   return "md:col-span-2";
 }
 
-function UsingProjectPreview({ project }: { project: ProjectTile }) {
+type FavoriteControlsProps = ReturnType<typeof useFavoriteProjects>;
+
+function FavoriteControls({
+  project,
+  favorites,
+}: {
+  project: ProjectTile;
+  favorites: FavoriteControlsProps;
+}) {
+  const isFavorite = favorites.favoriteHrefs.includes(project.href);
+
+  return (
+    <div className="absolute right-2 top-2 z-10 flex gap-1 rounded-xl border border-black/10 bg-white/95 p-1 shadow-lg backdrop-blur-sm">
+      <button
+        type="button"
+        onClick={() => favorites.removeFavorite(project.href)}
+        disabled={!isFavorite}
+        aria-label={`Remove ${project.name} from Just for Me`}
+        title="Remove from Just for Me"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-black/70 transition hover:bg-black/[0.07] disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        <Minus className="h-4 w-4" strokeWidth={2.5} />
+      </button>
+      <button
+        type="button"
+        onClick={() => favorites.addFavorite(project.href)}
+        disabled={isFavorite}
+        aria-label={`Add ${project.name} to Just for Me`}
+        title={isFavorite ? "Already in Just for Me" : "Add to Just for Me"}
+        className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDAA3E] text-black transition hover:bg-[#f9a02b] disabled:cursor-not-allowed disabled:bg-black/[0.07] disabled:text-black/35"
+      >
+        <Plus className="h-4 w-4" strokeWidth={2.5} />
+      </button>
+    </div>
+  );
+}
+
+function UsingProjectPreview({
+  project,
+  favorites,
+}: {
+  project: ProjectTile;
+  favorites: FavoriteControlsProps;
+}) {
   const localOnly = isLocalUrl(project.href);
 
   return (
-    <a
-      href={project.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open ${project.name}`}
-      className="group block overflow-hidden rounded-2xl border border-black/10 bg-white shadow-xl shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-black/20"
-    >
-      <img
-        src={project.image}
-        alt={project.alt}
-        className="aspect-[16/9] w-full object-cover"
-      />
-      <span className="flex items-center justify-between gap-3 border-t border-black/10 bg-white px-5 py-4 text-sm font-semibold text-foreground">
-        <span>{project.name}</span>
-        {localOnly ? (
-          <span className="rounded-full bg-black/[0.06] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
-            Local only
-          </span>
-        ) : (
-          <ArrowRight className="h-5 w-5 text-foreground transition group-hover:translate-x-0.5" />
-        )}
-      </span>
-    </a>
+    <div className="relative">
+      <FavoriteControls project={project} favorites={favorites} />
+      <a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${project.name}`}
+        className="group block overflow-hidden rounded-2xl border border-black/10 bg-white shadow-xl shadow-black/10 transition duration-200 hover:-translate-y-1 hover:border-black/20"
+      >
+        <img
+          src={project.image}
+          alt={project.alt}
+          className="aspect-[16/9] w-full object-cover"
+        />
+        <span className="flex items-center justify-between gap-3 border-t border-black/10 bg-white px-5 py-4 text-sm font-semibold text-foreground">
+          <span>{project.name}</span>
+          {localOnly ? (
+            <span className="rounded-full bg-black/[0.06] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
+              Local only
+            </span>
+          ) : (
+            <ArrowRight className="h-5 w-5 text-foreground transition group-hover:translate-x-0.5" />
+          )}
+        </span>
+      </a>
+    </div>
   );
 }
 
 function ProjectPreview({
   project,
+  favorites,
 }: {
-  project: (typeof projectPreviews)[number];
+  project: ProjectTile;
+  favorites: FavoriteControlsProps;
 }) {
   const localOnly = isLocalUrl(project.href);
   const className =
@@ -847,19 +993,24 @@ function ProjectPreview({
   );
 
   return (
-    <a
-      href={project.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open ${project.name}`}
-      className={`${className} hover:-translate-y-1`}
-    >
-      {content}
-    </a>
+    <div className="relative">
+      <FavoriteControls project={project} favorites={favorites} />
+      <a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open ${project.name}`}
+        className={`${className} hover:-translate-y-1`}
+      >
+        {content}
+      </a>
+    </div>
   );
 }
 
 function ProjectShowcase() {
+  const favorites = useFavoriteProjects();
+
   return (
     <section
       className="relative overflow-hidden py-24"
@@ -899,7 +1050,7 @@ function ProjectShowcase() {
         <div className="grid gap-5 md:grid-cols-6">
           {secondaryProjects.map((project, index) => (
             <div key={project.name} className={getProjectGridClass(index)}>
-              <ProjectPreview project={project} />
+              <ProjectPreview project={project} favorites={favorites} />
             </div>
           ))}
         </div>
@@ -924,6 +1075,8 @@ function getProjectGridClass(index: number) {
 }
 
 function ExternalProjects() {
+  const favorites = useFavoriteProjects();
+
   return (
     <section className="bg-[#f5f0e8] py-24">
       <div className="mx-auto max-w-6xl px-5">
@@ -951,6 +1104,7 @@ function ExternalProjects() {
               key={project.name}
               project={project}
               badge="External repo"
+              favorites={favorites}
             />
           ))}
         </div>
@@ -960,6 +1114,8 @@ function ExternalProjects() {
 }
 
 function KidsProjects() {
+  const favorites = useFavoriteProjects();
+
   return (
     <section className="bg-white py-24">
       <div className="mx-auto max-w-6xl px-5">
@@ -987,6 +1143,7 @@ function KidsProjects() {
               key={project.name}
               project={project}
               badge="Kids repo"
+              favorites={favorites}
             />
           ))}
         </div>
@@ -998,11 +1155,13 @@ function KidsProjects() {
 function ExternalProjectCard({
   project,
   badge,
+  favorites,
 }: {
   project:
     | (typeof externalProjectPreviews)[number]
     | (typeof kidsProjectPreviews)[number];
   badge: string;
+  favorites: FavoriteControlsProps;
 }) {
   const localOnly = isLocalUrl(project.href);
   const visibleBadge = localOnly ? "Local only" : badge;
@@ -1034,15 +1193,18 @@ function ExternalProjectCard({
   );
 
   return (
-    <a
-      href={project.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Open external project ${project.name}`}
-      className={`${className} hover:-translate-y-1`}
-    >
-      {content}
-    </a>
+    <div className="relative">
+      <FavoriteControls project={project} favorites={favorites} />
+      <a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Open external project ${project.name}`}
+        className={`${className} hover:-translate-y-1`}
+      >
+        {content}
+      </a>
+    </div>
   );
 }
 
