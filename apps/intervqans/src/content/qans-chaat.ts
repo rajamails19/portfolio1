@@ -721,6 +721,493 @@ await page.getByRole('button', { name: 'Pay' }).click();`,
       ],
     },
     {
+      id: "pw-strict-mode-locators",
+      category: "Playwright",
+      question: "What is a strict mode violation in Playwright, and how do you write locators that don't break?",
+      tags: ["Playwright", "Locators"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A locator that matches ==more than one element== throws a strict mode violation when you act on it — Playwright refuses to guess. Make the locator specific: by role and name, by test id, scoped inside a container, or filtered.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Error: strict mode violation — 3 'Add' buttons match
+await page.getByRole('button', { name: 'Add' }).click();
+
+// Scope it to the right row
+const row = page.getByRole('listitem').filter({ hasText: 'Milk' });
+await row.getByRole('button', { name: 'Add' }).click();
+
+// Last resort: pick by position
+await page.getByRole('button', { name: 'Add' }).first().click();`,
+        },
+        {
+          type: "text",
+          content:
+            "Preferred order: `getByRole` → `getByLabel` / `getByText` → `getByTestId` → CSS. Avoid long XPath and `nth` chains — they break when the layout changes.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Asking for \"the milk\" in a store with ten milks — Playwright asks which one instead of grabbing any.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Role-based locators first, scoping with `filter`, and why `first()` / `nth()` is a smell.",
+        },
+      ],
+    },
+    {
+      id: "pw-multi-role-auth-setup",
+      category: "Playwright",
+      question: "How do you test as different user roles (customer, associate, admin) without logging in for every test?",
+      tags: ["Playwright", "Authentication"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Log in once per role in a ==setup project==, save each session to a `storageState` file, and let the test projects reuse it. Tests start already signed in.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// auth.setup.ts
+import { test as setup } from '@playwright/test';
+
+setup('log in as associate', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email').fill(process.env.ASSOCIATE_EMAIL!);
+  await page.getByLabel('Password').fill(process.env.ASSOCIATE_PASSWORD!);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.context().storageState({ path: '.auth/associate.json' });
+});
+
+// playwright.config.ts
+projects: [
+  { name: 'setup', testMatch: /.*\\.setup\\.ts/ },
+  {
+    name: 'associate-tests',
+    dependencies: ['setup'],
+    use: { storageState: '.auth/associate.json' },
+  },
+],
+
+// one test as a different role
+test.use({ storageState: '.auth/admin.json' });`,
+        },
+        {
+          type: "text",
+          content:
+            "Credentials come from environment variables, and `.auth/` goes in `.gitignore` — the saved file is a live session.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A staff badge swiped once at the door — you don't swipe it again at every aisle.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Setup project with `dependencies`, one state file per role, secrets in env vars, and API login as a faster alternative.",
+        },
+      ],
+    },
+    {
+      id: "pw-debug-failing-test",
+      category: "Playwright",
+      question: "How do you debug a failing Playwright test locally?",
+      tags: ["Playwright", "Debugging"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "list",
+          items: [
+            "**UI Mode** — `npx playwright test --ui`: watch, time-travel and re-run tests with a live DOM.",
+            "**Inspector** — `npx playwright test --debug`: step through one action at a time.",
+            "**Pause** — `await page.pause()`: stop on a chosen line and try locators.",
+            "**Codegen** — `npx playwright codegen <url>`: record actions and get locator ideas.",
+            "**Trace Viewer** — `npx playwright show-trace trace.zip`: replay a CI failure with DOM, network and console.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `test('checkout', async ({ page }) => {
+  await page.goto('/cart');
+  await page.pause();     // opens the Inspector here; try locators in the picker
+});`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Replaying the security-camera footage (trace) instead of guessing what happened.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A real toolkit — UI mode and trace viewer first — not just `console.log` and screenshots.",
+        },
+      ],
+    },
+    {
+      id: "pw-annotations-tags-steps",
+      category: "Playwright",
+      question: "How do you organise tests with tags, `fixme` / `skip` and `test.step`?",
+      tags: ["Playwright", "Test Organisation"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Tag tests so you can run subsets (`@smoke`, `@regression`), mark known problems instead of deleting tests, and use `test.step` so the report reads like a story.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `test('guest can check out', { tag: '@smoke' }, async ({ page }) => {
+  await test.step('Add item to cart', async () => {
+    await page.goto('/milk');
+    await page.getByRole('button', { name: 'Add to cart' }).click();
+  });
+
+  await test.step('Pay as guest', async () => {
+    await page.getByRole('link', { name: 'Checkout' }).click();
+    await expect(page.getByText('Order confirmed')).toBeVisible();
+  });
+});
+
+test.fixme('coupon stacking', async () => { /* bug JIRA-123 */ });
+
+test('wallet pay', async ({ browserName }) => {
+  test.skip(browserName === 'webkit', 'Known WebKit bug');
+});`,
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `npx playwright test --grep @smoke            # only smoke tests
+npx playwright test --grep-invert @slow       # everything except slow ones`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Labelled shelves — you can send someone to just the frozen aisle instead of the whole store.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Tags for smoke / regression runs, `fixme` with a ticket number, and readable reports.",
+        },
+      ],
+    },
+    {
+      id: "pw-serial-vs-parallel-hooks",
+      category: "Playwright",
+      question: "How do hooks and test isolation work in Playwright? When is `serial` mode acceptable?",
+      tags: ["Playwright", "Test Isolation"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Every test gets a fresh browser context, so tests are ==isolated by default== and can run in parallel. `beforeEach` runs before every test; `beforeAll` runs once per worker, not once overall. Tests that depend on each other are a smell — the better fix is for each test to create its own data.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `test.describe('order lifecycle', () => {
+  test.describe.configure({ mode: 'serial' });   // run in order, stop on first failure
+
+  let orderId: string;
+
+  test('place order', async ({ request }) => {
+    const res = await request.post('/api/orders', { data: { sku: 'MILK-1' } });
+    orderId = (await res.json()).id;
+  });
+
+  test('cancel order', async ({ request }) => {
+    const res = await request.post('/api/orders/' + orderId + '/cancel');
+    expect(res.ok()).toBeTruthy();
+  });
+});`,
+        },
+        {
+          type: "text",
+          content:
+            "Use `serial` only for a genuine multi-step flow — one failure skips the rest, and the group can't be spread across workers.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Parallel tests are separate cashiers with separate drawers; serial tests are an assembly line — if one station stops, everything after it waits.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Isolation per test, `beforeAll` per worker, and a reason for every `serial` block.",
+        },
+      ],
+    },
+    {
+      id: "pw-file-upload-download",
+      category: "Playwright",
+      question: "How do you test file upload and download in Playwright?",
+      tags: ["Playwright", "Files"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Upload by ==setting the files directly== on the input — no operating-system dialog. For a download, start waiting for the event before the click, then check the file's content, not just that it arrived.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Upload
+await page.getByLabel('Upload receipt').setInputFiles('fixtures/receipt.pdf');
+await expect(page.getByText('receipt.pdf')).toBeVisible();
+
+// Download: wait for the event BEFORE the click
+const downloadPromise = page.waitForEvent('download');
+await page.getByRole('button', { name: 'Export CSV' }).click();
+const download = await downloadPromise;
+
+expect(download.suggestedFilename()).toBe('orders.csv');
+await download.saveAs('downloads/orders.csv');
+
+// Check the content
+const csv = fs.readFileSync('downloads/orders.csv', 'utf8');
+expect(csv).toContain('order_id,status');`,
+        },
+        {
+          type: "text",
+          content:
+            "If a button opens a file chooser, use `page.waitForEvent('filechooser')` the same way.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Handing a document across the counter instead of walking through the whole \"Open file\" dialog.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `setInputFiles`, promise-before-click for downloads, and validating the file content.",
+        },
+      ],
+    },
+    {
+      id: "pw-emulation-geolocation-locale",
+      category: "Playwright",
+      question: "How do you test location, language, time zone, device and time-based features (a store locator, a session timeout)?",
+      tags: ["Playwright", "Emulation"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Set them as ==context options== — Playwright fakes the browser's environment, so one machine can pretend to be a phone in another city. For time-based features, `page.clock` fast-forwards instead of waiting.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `test.use({
+  ...devices['iPhone 13'],
+  geolocation: { latitude: 39.1031, longitude: -84.512 },   // Cincinnati
+  permissions: ['geolocation'],
+  locale: 'es-US',
+  timezoneId: 'America/New_York',
+  colorScheme: 'dark',
+});
+
+test('shows the nearest store', async ({ page }) => {
+  await page.goto('/store-locator');
+  await expect(page.getByTestId('nearest-store')).toContainText('Cincinnati');
+});`,
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `await page.clock.install();
+await page.goto('/cart');
+await page.clock.fastForward('30:00');                       // skip 30 minutes
+await expect(page.getByText('Session expired')).toBeVisible();`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A film set — you change the backdrop and the clock on the wall while the actors (your test) stay the same.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Context options for geolocation and permissions, device profiles, and `page.clock` instead of real waiting.",
+        },
+      ],
+    },
+    {
+      id: "pw-accessibility-axe",
+      category: "Playwright",
+      question: "How do you add accessibility testing to Playwright?",
+      tags: ["Playwright", "Accessibility"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Use `@axe-core/playwright` to scan a page for WCAG violations inside the normal test run. Automated scans catch common issues (contrast, missing labels, bad ARIA) but ==not everything== — pair them with keyboard checks and manual review.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `import AxeBuilder from '@axe-core/playwright';
+
+test('home page has no accessibility violations', async ({ page }) => {
+  await page.goto('/');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa'])
+    .exclude('#third-party-chat')            // not our code
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
+// Keyboard check: first Tab lands on the skip link
+await page.keyboard.press('Tab');
+await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A store inspector with a checklist (axe) catches a missing ramp or sign — but can't tell whether the staff are actually helpful.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** axe scans in CI, scoped to WCAG levels, plus keyboard navigation tests.",
+        },
+      ],
+    },
+    {
+      id: "pw-github-actions-ci",
+      category: "Playwright",
+      question: "How do you run Playwright in CI (GitHub Actions) and keep the reports?",
+      tags: ["Playwright", "CI/CD"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Use the official Playwright Docker image (browsers and system libraries preinstalled), run the tests, and ==upload the report as an artifact even when tests fail==. Keep traces and screenshots of failures.",
+        },
+        {
+          type: "code",
+          language: "yaml",
+          content: `jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.50.0-noble   # match your @playwright/test version
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()                    # keep the report when tests fail
+        with:
+          name: playwright-report
+          path: playwright-report/`,
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `reporter: process.env.CI
+  ? [['github'], ['html', { open: 'never' }], ['junit', { outputFile: 'results.xml' }]]
+  : 'list',`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The security desk's logbook — saved every night, whether or not something went wrong.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Docker image or `npx playwright install --with-deps`, reporters (HTML, JUnit, blob for shards), `if: always()` on the upload, and secrets from CI settings.",
+        },
+      ],
+    },
+    {
+      id: "pw-expect-poll-topass",
+      category: "Playwright",
+      question: "How do you wait for something that happens in the background, like an order status that changes after a few seconds?",
+      tags: ["Playwright", "Async"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`expect.poll()` repeatedly runs your function — often an API call — until the value matches or the timeout hits. `expect(async () => {...}).toPass()` retries a whole block, UI steps included. Both replace fixed sleeps.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Poll the API until the order is packed
+await expect
+  .poll(
+    async () => {
+      const res = await request.get('/api/orders/' + orderId);
+      return (await res.json()).status;
+    },
+    { timeout: 30_000, intervals: [1_000, 2_000, 5_000] }
+  )
+  .toBe('PACKED');
+
+// Retry a whole block (reload + check) until it passes
+await expect(async () => {
+  await page.reload();
+  await expect(page.getByText('Packed')).toBeVisible({ timeout: 2_000 });
+}).toPass({ timeout: 30_000 });`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Checking the pickup board every few seconds until your order number shows — not standing there for exactly two minutes.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Polling instead of fixed waits, sensible intervals, and a timeout so a stuck job fails with a clear message.",
+        },
+      ],
+    },
+    {
       id: "what-is-selenium",
       category: "Selenium",
       question: "What is Selenium?",

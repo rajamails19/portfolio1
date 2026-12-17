@@ -584,6 +584,493 @@ useEffect(() => { search(debouncedQuery); }, [debouncedQuery]);`,
       ],
     },
 
+    {
+      id: "react-controlled-vs-uncontrolled-forms",
+      category: "React",
+      question: "Controlled vs uncontrolled components — and how do you build a large form without re-rendering on every keystroke?",
+      tags: ["React", "Forms"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A **controlled** input keeps its value in React state (`value` + `onChange`), so every keystroke re-renders. An **uncontrolled** input keeps its value in the DOM and you read it when needed. For big forms, a library like ==React Hook Form== registers inputs with refs and avoids re-rendering the whole form per keystroke.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Controlled: every keystroke re-renders this component
+const [email, setEmail] = useState("");
+<input value={email} onChange={e => setEmail(e.target.value)} />
+
+// React Hook Form: inputs register with refs, validated on submit
+const { register, handleSubmit, formState: { errors } } = useForm<Checkout>();
+
+<form onSubmit={handleSubmit(placeOrder)}>
+  <input {...register("email", { required: "Email is required" })} />
+  {errors.email && <p role="alert">{errors.email.message}</p>}
+</form>`,
+        },
+        {
+          type: "text",
+          content:
+            "Use controlled inputs when the UI must react to each change — live validation, formatting, dependent fields.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Controlled is a cashier typing every word into the register as you speak. Uncontrolled is handing over a filled-in form that the cashier reads once.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** When each style fits, the re-render cost, and schema validation (Zod) with a form library.",
+        },
+      ],
+    },
+    {
+      id: "react-useref-beyond-dom",
+      category: "React",
+      question: "What is `useRef` used for besides accessing DOM elements?",
+      tags: ["React", "Hooks"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A ref is a ==mutable box that survives re-renders and does not cause one when changed==. Use it for DOM nodes, timer ids, the previous value, or the latest callback — anything that must persist but should not trigger a render.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// previous value
+function usePrevious<T>(value: T) {
+  const ref = useRef<T | undefined>(undefined);
+  useEffect(() => { ref.current = value; });   // updated after render
+  return ref.current;                           // still the OLD value during render
+}
+
+// timer id that must not trigger a re-render
+const timer = useRef<number | undefined>(undefined);
+const start = () => { timer.current = window.setInterval(tick, 1000); };
+const stop = () => window.clearInterval(timer.current);
+
+// DOM node
+const inputRef = useRef<HTMLInputElement>(null);
+<button onClick={() => inputRef.current?.focus()}>Edit</button>`,
+        },
+        {
+          type: "text",
+          content:
+            "Don't use a ref for anything shown on screen — changing `ref.current` does not update the UI.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A sticky note on the register — you can rewrite it any time, and nobody re-prints the receipt.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** State vs ref (re-render or not), refs as the fix for stale closures, and not reading refs for display values.",
+        },
+      ],
+    },
+    {
+      id: "react-usereducer-vs-usestate",
+      category: "React",
+      question: "When do you switch from `useState` to `useReducer`?",
+      tags: ["React", "State"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "When state has ==several related fields or many ways to change==. A reducer puts every transition in one pure function that is easy to test; the component only says what happened (`dispatch`).",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `type State = { items: Item[]; status: "idle" | "paying" | "paid" | "error" };
+type Action =
+  | { type: "add"; item: Item }
+  | { type: "remove"; id: string }
+  | { type: "pay/start" }
+  | { type: "pay/success" }
+  | { type: "pay/fail" };
+
+function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case "add":         return { ...state, items: [...state.items, action.item] };
+    case "remove":      return { ...state, items: state.items.filter(i => i.id !== action.id) };
+    case "pay/start":   return { ...state, status: "paying" };
+    case "pay/success": return { items: [], status: "paid" };
+    case "pay/fail":    return { ...state, status: "error" };
+  }
+}
+
+const [state, dispatch] = useReducer(reducer, { items: [], status: "idle" });
+dispatch({ type: "add", item });`,
+        },
+        {
+          type: "text",
+          content:
+            "`dispatch` has a stable identity, so passing it through context does not cause extra re-renders.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** `useState` is changing a shelf price yourself. `useReducer` is filling in a request slip — \"add item\", \"remove item\" — and the back office applies the rules.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Pure reducers, typed actions, and a state-machine style (`idle → paying → paid`) instead of several booleans.",
+        },
+      ],
+    },
+    {
+      id: "react-uselayouteffect",
+      category: "React",
+      question: "`useLayoutEffect` vs `useEffect` — what's the difference and when do you need the first?",
+      tags: ["React", "Hooks"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`useEffect` runs ==after the browser paints==. `useLayoutEffect` runs after React updates the DOM but ==before the paint==, and blocks it. Use it only to measure or adjust layout before the user sees it (tooltip position, scroll restore); otherwise the screen flickers.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `function Tooltip({ anchor, children }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(0);
+
+  useLayoutEffect(() => {
+    const height = ref.current!.getBoundingClientRect().height;
+    setTop(anchor.top - height);          // right position on the very first paint
+  }, [anchor]);
+
+  return <div ref={ref} style={{ position: "absolute", top }}>{children}</div>;
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "It does not run during server rendering, and slow work inside it delays the paint — prefer `useEffect` unless you can actually see a flicker.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Fixing a price tag before the doors open (layout effect) versus after customers walk in (effect) — they would see the wrong tag flash by.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** The exact timing (before vs after paint) and a real use case: measuring DOM size or position.",
+        },
+      ],
+    },
+    {
+      id: "react-you-might-not-need-an-effect",
+      category: "React",
+      question: "When should you NOT use `useEffect`? (derived state and resetting state)",
+      tags: ["React", "Hooks"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "An effect is for syncing with something ==outside React== (network, timers, browser APIs). Don't use one to calculate a value from props or state, or to respond to a click. Extra effects mean extra renders and bugs.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Bad: effect + extra state just to derive a value
+const [fullName, setFullName] = useState("");
+useEffect(() => { setFullName(first + " " + last); }, [first, last]);
+
+// Good: calculate during render
+const fullName = first + " " + last;
+
+// Bad: effect to reset state when the user changes
+useEffect(() => { setDraft(""); }, [userId]);
+
+// Good: a new key makes React start a fresh component
+<Profile key={userId} userId={userId} />
+
+// Good: handle a click in the handler, not in an effect
+function onBuy() { api.buy(item); showToast("Added"); }`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** You don't hire a second person to add up the receipt after the cashier — the total is already worked out at the register.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Effects for external sync only; derive during render, use `key` to reset, and `useMemo` if the calculation is expensive.",
+        },
+      ],
+    },
+    {
+      id: "react-server-components",
+      category: "React",
+      question: "What are React Server Components, and what problem do they solve?",
+      tags: ["React", "Next.js"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A **Server Component** renders ==only on the server== and sends its output to the browser — its code never ships in the JavaScript bundle, and it can read the database directly. A **Client Component** (`\"use client\"`) is what you use for state, effects and event handlers.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// ProductPage.tsx — Server Component (the default in the Next.js App Router)
+export default async function ProductPage({ params }) {
+  const product = await db.product.findUnique({ where: { id: params.id } });
+  return (
+    <>
+      <h1>{product.name}</h1>
+      <AddToCart productId={product.id} />   {/* interactive island */}
+    </>
+  );
+}
+
+// AddToCart.tsx
+"use client";
+export function AddToCart({ productId }) {
+  const [added, setAdded] = useState(false);
+  return <button onClick={() => setAdded(true)}>{added ? "Added" : "Add"}</button>;
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "Benefits: smaller bundles, no client-side data waterfall, secrets stay on the server. Limit: no `useState`, `useEffect` or browser APIs inside a Server Component.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The kitchen prepares the plate and sends it out ready; only the parts the customer touches — like the salt shaker — come to the table.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** What runs where, the server/client boundary, and what you can pass across it (serialisable props).",
+        },
+      ],
+    },
+    {
+      id: "react-list-virtualization",
+      category: "React",
+      question: "How do you render a list of 10,000 rows without freezing the page?",
+      tags: ["React", "Performance"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Render only what is on screen — ==windowing (virtualisation)==. A library such as `react-window` or TanStack Virtual keeps about 20 rows in the DOM and swaps them as you scroll. If the data comes from an API, pagination or infinite scroll is the alternative.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `import { FixedSizeList } from "react-window";
+
+<FixedSizeList height={600} width="100%" itemCount={rows.length} itemSize={48}>
+  {({ index, style }) => (
+    <div style={style}>{rows[index].name}</div>   // style positions the row
+  )}
+</FixedSizeList>`,
+        },
+        {
+          type: "text",
+          content:
+            "Trade-offs: row height must be known (or measured), browser find-in-page can't see rows that aren't rendered, and keyboard and screen-reader support needs care.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The shelf in front of you shows a few items; the rest wait in the stockroom until you walk down the aisle.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Why thousands of DOM nodes are slow, windowing vs pagination, and the accessibility trade-off.",
+        },
+      ],
+    },
+    {
+      id: "react-xss-security",
+      category: "React",
+      question: "How does React protect against XSS, and where can you still introduce it?",
+      tags: ["React", "Security"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "React ==escapes values== rendered in JSX (`{comment}`), so an injected `<script>` shows up as plain text. You can still create XSS with `dangerouslySetInnerHTML`, user-controlled `href` / `src` values such as `javascript:` URLs, and unsafe third-party HTML.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Safe: React escapes it
+<p>{comment}</p>
+
+// Dangerous: raw HTML goes straight into the page
+<div dangerouslySetInnerHTML={{ __html: comment }} />
+
+// Fix: sanitise first
+import DOMPurify from "dompurify";
+<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(comment) }} />
+
+// Dangerous: user-controlled URL (allow only http / https)
+<a href={profile.website}>Website</a>`,
+        },
+        {
+          type: "text",
+          content:
+            "Also: keep auth tokens in `HttpOnly` cookies instead of `localStorage`, and add a Content-Security-Policy header.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The store speaker reads customer notes out as plain words — unless someone hands the announcer a script to run.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Why JSX is safe by default, the specific escape hatches, sanitising, and where tokens should live.",
+        },
+      ],
+    },
+    {
+      id: "react-19-actions-optimistic",
+      category: "React",
+      question: "What's new in React 19 that changes how you write forms and data updates?",
+      tags: ["React", "React 19"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "**Actions** let a form submit to a function (sync or async) while React tracks the pending state and errors for you. `useActionState` holds the result, `useFormStatus` reads pending state in child components, and `useOptimistic` ==shows the expected result instantly== and rolls back if the request fails.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `function Cart({ items, addItem }) {
+  const [optimisticItems, addOptimistic] = useOptimistic(
+    items,
+    (current, newItem) => [...current, { ...newItem, pending: true }]
+  );
+
+  async function action(formData: FormData) {
+    const item = { id: crypto.randomUUID(), name: String(formData.get("name")) };
+    addOptimistic(item);          // shows up immediately
+    await addItem(item);          // real request; rolls back on error
+  }
+
+  return (
+    <form action={action}>
+      <input name="name" />
+      <button>Add</button>
+      <ul>{optimisticItems.map(i => <li key={i.id}>{i.name}</li>)}</ul>
+    </form>
+  );
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "Also new: `use()` reads a promise or context during render, and `ref` is now a normal prop (no `forwardRef`).",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A self-checkout that adds the item to your screen the moment you scan it, and removes it with a warning if the scan fails.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** The pending and error handling React now does for you, and optimistic updates with rollback.",
+        },
+      ],
+    },
+    {
+      id: "react-accessibility",
+      category: "React",
+      question: "How do you make a React app accessible?",
+      tags: ["React", "Accessibility"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Start with ==semantic HTML== (`button`, `label`, `nav`, real headings) — it gives keyboard and screen-reader support for free. Add ARIA only where HTML can't say it, manage focus for dialogs and route changes, and test with a keyboard and a screen reader.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Wrong: a div pretending to be a button
+<div onClick={save}>Save</div>
+
+// Right: keyboard and screen reader work by default
+<button type="button" onClick={save}>Save</button>
+
+// Labels and error messages tied to the input
+<label htmlFor="email">Email</label>
+<input id="email" type="email" aria-describedby="email-error" />
+<p id="email-error" role="alert">Enter a valid email</p>
+
+// Announce changes to screen readers
+<div aria-live="polite">{count} items in cart</div>`,
+        },
+        {
+          type: "text",
+          content:
+            "Automate what you can with `eslint-plugin-jsx-a11y` and axe, then still test by keyboard.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A store with a ramp, clear signs and a staff member at the door — built so everyone can shop, not retrofitted after complaints.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Semantic HTML first, labels, focus management, and automated plus manual testing.",
+        },
+      ],
+    },
+
     // ── Java ──────────────────────────────────────────────────────────────
     {
       id: "equals-vs-double-equals",
