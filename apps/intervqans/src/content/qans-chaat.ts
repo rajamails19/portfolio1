@@ -23,6 +23,7 @@ export const qansChaatSection: Section = {
             "**Rich Debugging Tools:** Includes Playwright Inspector, VSCode Debugger, and Trace Viewer",
           ],
         },
+        { type: "link", href: "https://www.browserstack.com/guide/cypress-vs-selenium-vs-playwright-vs-puppeteer#:~:text=Puppeteer%3A%20Key%20Differences", label: "📖 BrowserStack — Key differences" },
       ],
     },
     {
@@ -39,6 +40,7 @@ export const qansChaatSection: Section = {
             "**No WebDriver:** Direct browser automation via native protocols",
           ],
         },
+        { type: "link", href: "https://www.browserstack.com/guide/playwright-architecture#:~:text=Key%20Architectural%20Principles%20of%20Playwright", label: "📖 BrowserStack — Architectural principles" },
       ],
     },
     {
@@ -70,6 +72,7 @@ export const qansChaatSection: Section = {
             "Multiple pages can exist in one context (sharing session state)",
           ],
         },
+        { type: "link", href: "https://playwright.dev/docs/pages#pages", label: "📖 Playwright docs — Pages in a context" },
       ],
     },
     {
@@ -89,6 +92,7 @@ export const qansChaatSection: Section = {
             "🔹 **Contexts** — Isolated Testing Environments",
           ],
         },
+        { type: "link", href: "https://learn.microsoft.com/en-us/training/modules/build-with-playwright/2-introduction-to-playwright#playwright-core-concepts", label: "📖 Microsoft Learn — Playwright core concepts" },
       ],
     },
     {
@@ -103,6 +107,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-concepts-reference.png",
           alt: "Brief Playwright Concepts reference table covering browsers, contexts, pages, locators, actions, assertions, and waiting",
         },
+        { type: "link", href: "https://www.browserstack.com/guide/playwright-architecture#:~:text=Process%20Isolation%20in%20Playwright%20Architecture", label: "📖 BrowserStack — Browsers vs Contexts vs Pages" },
       ],
     },
     {
@@ -117,6 +122,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-interactions.png",
           alt: "Basic Playwright interactions showing clicking, typing, and navigation examples",
         },
+        { type: "link", href: "https://playwright.dev/docs/writing-tests#interactions", label: "📖 Playwright docs — Interactions" },
       ],
     },
     {
@@ -131,6 +137,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-configuration.png",
           alt: "Playwright configuration file example with test settings, reporters, use options, and projects",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-configuration#basic-configuration", label: "📖 Playwright docs — Basic configuration" },
       ],
     },
     {
@@ -146,6 +153,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-api-assertions.png",
           alt: "Common Playwright API assertions for status code, response body, headers, and response time",
         },
+        { type: "link", href: "https://playwright.dev/docs/api-testing#writing-tests", label: "📖 Playwright docs — Writing API tests" },
       ],
     },
     {
@@ -160,6 +168,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-locator-strategies.png",
           alt: "Playwright locator strategies showing recommended user-facing locators, CSS and XPath locators, and combined locators",
         },
+        { type: "link", href: "https://playwright.dev/docs/locators#quick-guide", label: "📖 Playwright docs — Locators quick guide" },
       ],
     },
     {
@@ -179,6 +188,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-common-actions-2.png",
           alt: "Common Playwright checkbox, radio, hover, and file upload actions",
         },
+        { type: "link", href: "https://playwright.dev/docs/writing-tests#basic-actions", label: "📖 Playwright docs — Basic actions" },
       ],
     },
     {
@@ -193,6 +203,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-assertion-types.png",
           alt: "Playwright web-first, text, and attribute assertion examples",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-assertions#auto-retrying-assertions", label: "📖 Playwright docs — Auto-retrying assertions" },
       ],
     },
     {
@@ -223,6 +234,7 @@ export const qansChaatSection: Section = {
           src: "/images/playwright-fixtures-vs-hooks.png",
           alt: "Comparison of Playwright fixtures and beforeEach hooks across on-demand execution, setup and teardown, reusability, and isolation",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-fixtures#with-fixtures", label: "📖 Playwright docs — Fixtures vs hooks" },
       ],
     },
     {
@@ -240,6 +252,7 @@ export const qansChaatSection: Section = {
             "Each worker runs in an isolated browser context.",
           ],
         },
+        { type: "link", href: "https://playwright.dev/docs/test-parallel#worker-processes", label: "📖 Playwright docs — Worker processes" },
       ],
     },
     {
@@ -257,6 +270,7 @@ export const qansChaatSection: Section = {
             "API-based login using `request.newContext()`",
           ],
         },
+        { type: "link", href: "https://playwright.dev/docs/auth#basic-shared-account-in-all-tests", label: "📖 Playwright docs — Reuse login state" },
       ],
     },
     {
@@ -307,6 +321,7 @@ npx playwright show-trace trace.zip                                  # replay wh
           content:
             "**Interviewer expectation:** A method — reproduce with `--repeat-each`, read the trace, fix the root cause — instead of \"increase the timeout\".",
         },
+        { type: "link", href: "https://playwright.dev/docs/trace-viewer-intro#recording-a-trace", label: "📖 Playwright docs — Recording a trace" },
       ],
     },
     {
@@ -346,6 +361,7 @@ await expect(page).toHaveURL(/orders/);`,
           content:
             "**Interviewer expectation:** Actions auto-wait, assertions retry — and `waitForTimeout` is a last resort.",
         },
+        { type: "link", href: "https://playwright.dev/docs/best-practices#use-web-first-assertions", label: "📖 Playwright docs — Web-first assertions" },
       ],
     },
     {
@@ -397,6 +413,7 @@ test('slow report export', async ({ page }) => {
           content:
             "**Interviewer expectation:** Name all four, know the defaults, and explain why you don't simply raise the global timeout.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-timeouts#test-timeout", label: "📖 Playwright docs — Test timeout" },
       ],
     },
     {
@@ -440,6 +457,7 @@ expect((await responsePromise).status()).toBe(200);`,
           content:
             "**Interviewer expectation:** `fulfill` / `continue` / `abort`, `waitForResponse`, and the trade-off — mocks are fast but can hide real integration bugs.",
         },
+        { type: "link", href: "https://playwright.dev/docs/mock#mock-api-requests", label: "📖 Playwright docs — Mock API requests" },
       ],
     },
     {
@@ -492,6 +510,7 @@ test('adds milk', async ({ cartPage }) => {
           content:
             "**Interviewer expectation:** Locators and actions inside page objects, assertions in tests, and why fixtures beat `beforeEach` for reuse.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-fixtures#without-fixtures", label: "📖 Playwright docs — Page object + fixture" },
       ],
     },
     {
@@ -535,6 +554,7 @@ test('customer sees a refunded order', async ({ page, order }) => {
           content:
             "**Interviewer expectation:** Unique data per test, no shared state, and teardown that survives failures.",
         },
+        { type: "link", href: "https://playwright.dev/docs/api-testing#establishing-preconditions", label: "📖 Playwright docs — API setup for UI tests" },
       ],
     },
     {
@@ -577,6 +597,7 @@ await page.getByRole('button', { name: 'Confirm' }).click();`,
           content:
             "**Interviewer expectation:** Contrast with Selenium's `switchTo`, and know the promise-before-click pattern for popups.",
         },
+        { type: "link", href: "https://playwright.dev/docs/frames#introduction", label: "📖 Playwright docs — Frames" },
       ],
     },
     {
@@ -625,6 +646,7 @@ await page.getByRole('button', { name: 'Confirm' }).click();`,
           content:
             "**Interviewer expectation:** Baselines, masking, thresholds, and the cross-OS font problem.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-snapshots#generating-screenshots", label: "📖 Playwright docs — Screenshot comparisons" },
       ],
     },
     {
@@ -670,6 +692,7 @@ npx playwright merge-reports ./blobs    # combine the shard reports into one`,
           content:
             "**Interviewer expectation:** Workers vs shards, `fullyParallel`, merging reports, and why dependent tests break parallelism.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-sharding#sharding-tests-between-multiple-machines", label: "📖 Playwright docs — Sharding" },
       ],
     },
     {
@@ -718,6 +741,7 @@ await page.getByRole('button', { name: 'Pay' }).click();`,
           content:
             "**Interviewer expectation:** A phased plan with measurable outcomes and controlled risk — not \"rewrite everything\".",
         },
+        { type: "link", href: "https://www.browserstack.com/guide/selenium-to-playwright-migration#:~:text=Big%20Bang%20vs%20Gradual%20Transition", label: "📖 BrowserStack — Migration strategy" },
       ],
     },
     {
@@ -762,6 +786,7 @@ await page.getByRole('button', { name: 'Add' }).first().click();`,
           content:
             "**Interviewer expectation:** Role-based locators first, scoping with `filter`, and why `first()` / `nth()` is a smell.",
         },
+        { type: "link", href: "https://playwright.dev/docs/locators#strictness", label: "📖 Playwright docs — Strictness" },
       ],
     },
     {
@@ -820,6 +845,7 @@ test.use({ storageState: '.auth/admin.json' });`,
           content:
             "**Interviewer expectation:** Setup project with `dependencies`, one state file per role, secrets in env vars, and API login as a faster alternative.",
         },
+        { type: "link", href: "https://playwright.dev/docs/auth#multiple-signed-in-roles", label: "📖 Playwright docs — Multiple roles" },
       ],
     },
     {
@@ -859,6 +885,7 @@ test.use({ storageState: '.auth/admin.json' });`,
           content:
             "**Interviewer expectation:** A real toolkit — UI mode and trace viewer first — not just `console.log` and screenshots.",
         },
+        { type: "link", href: "https://playwright.dev/docs/debug#playwright-inspector", label: "📖 Playwright docs — Debugger & Inspector" },
       ],
     },
     {
@@ -912,6 +939,7 @@ npx playwright test --grep-invert @slow       # everything except slow ones`,
           content:
             "**Interviewer expectation:** Tags for smoke / regression runs, `fixme` with a ticket number, and readable reports.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-annotations#tag-tests", label: "📖 Playwright docs — Tag tests" },
       ],
     },
     {
@@ -962,6 +990,7 @@ npx playwright test --grep-invert @slow       # everything except slow ones`,
           content:
             "**Interviewer expectation:** Isolation per test, `beforeAll` per worker, and a reason for every `serial` block.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-retries#serial-mode", label: "📖 Playwright docs — Serial mode" },
       ],
     },
     {
@@ -1012,6 +1041,7 @@ expect(csv).toContain('order_id,status');`,
           content:
             "**Interviewer expectation:** `setInputFiles`, promise-before-click for downloads, and validating the file content.",
         },
+        { type: "link", href: "https://playwright.dev/docs/input#upload-files", label: "📖 Playwright docs — Upload files" },
       ],
     },
     {
@@ -1063,6 +1093,7 @@ await expect(page.getByText('Session expired')).toBeVisible();`,
           content:
             "**Interviewer expectation:** Context options for geolocation and permissions, device profiles, and `page.clock` instead of real waiting.",
         },
+        { type: "link", href: "https://playwright.dev/docs/emulation#geolocation", label: "📖 Playwright docs — Geolocation" },
       ],
     },
     {
@@ -1109,6 +1140,7 @@ await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
           content:
             "**Interviewer expectation:** axe scans in CI, scoped to WCAG levels, plus keyboard navigation tests.",
         },
+        { type: "link", href: "https://playwright.dev/docs/accessibility-testing#scanning-an-entire-page", label: "📖 Playwright docs — Scan a page with axe" },
       ],
     },
     {
@@ -1159,6 +1191,7 @@ await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
           content:
             "**Interviewer expectation:** Docker image or `npx playwright install --with-deps`, reporters (HTML, JUnit, blob for shards), `if: always()` on the upload, and secrets from CI settings.",
         },
+        { type: "link", href: "https://playwright.dev/docs/ci#github-actions", label: "📖 Playwright docs — GitHub Actions" },
       ],
     },
     {
@@ -1205,6 +1238,7 @@ await expect(async () => {
           content:
             "**Interviewer expectation:** Polling instead of fixed waits, sensible intervals, and a timeout so a stuck job fails with a clear message.",
         },
+        { type: "link", href: "https://playwright.dev/docs/test-assertions#expectpoll", label: "📖 Playwright docs — expect.poll" },
       ],
     },
     {

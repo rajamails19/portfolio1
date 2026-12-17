@@ -26,6 +26,7 @@ export const qansFifaSection: Section = {
           content:
             "**Analogy:** Props are like a recipe card given to a chef — the chef reads it but doesn't modify it. State is like the pot on the stove — the chef can stir it and change what's inside.",
         },
+        { type: "link", href: "https://react.dev/learn/thinking-in-react#props-vs-state", label: "📖 React docs — Props vs State" },
       ],
     },
     {
@@ -56,6 +57,7 @@ export const qansFifaSection: Section = {
           content:
             "**Interviewer expectation:** Understand dependency arrays and reusable logic through custom Hooks.",
         },
+        { type: "link", href: "https://legacy.reactjs.org/docs/hooks-intro.html#motivation", label: "📖 React docs — Why Hooks exist" },
       ],
     },
     {
@@ -77,6 +79,7 @@ export const qansFifaSection: Section = {
           content:
             "**Analogy:** Think of it like a scoreboard. When the score changes, the display updates automatically.",
         },
+        { type: "link", href: "https://react.dev/reference/react/useState#adding-state-to-a-component", label: "📖 React docs — Adding state to a component" },
       ],
     },
     {
@@ -110,6 +113,7 @@ export const qansFifaSection: Section = {
           content:
             "**Interviewer expectation:** Understand effects, dependency arrays, cleanup, and avoiding unnecessary or infinite executions.",
         },
+        { type: "link", href: "https://react.dev/reference/react/useEffect#connecting-to-an-external-system", label: "📖 React docs — Connecting to external systems" },
       ],
     },
     {
@@ -136,6 +140,7 @@ export const qansFifaSection: Section = {
           content:
             "**Interviewer expectation:** Understand why React can update UIs efficiently and the basic idea behind reconciliation.",
         },
+        { type: "link", href: "https://legacy.reactjs.org/docs/faq-internals.html#what-is-the-virtual-dom", label: "📖 React docs — What is the Virtual DOM?" },
       ],
     },
     {
@@ -163,6 +168,7 @@ export const qansFifaSection: Section = {
           content:
             "**Analogy:** Think of students having unique student IDs. Even if they change seats, you still know exactly who is who.",
         },
+        { type: "link", href: "https://react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key", label: "📖 React docs — Why keys matter" },
       ],
     },
 
@@ -211,6 +217,7 @@ function Table({ rows, query }) {
           content:
             "**Interviewer expectation:** You measure first, know memoisation has a cost, and know `useCallback` does nothing unless the child is memoised.",
         },
+        { type: "link", href: "https://react.dev/reference/react/memo#should-you-add-memo-everywhere", label: "📖 React docs — Should you add memo everywhere?" },
       ],
     },
     {
@@ -257,6 +264,7 @@ useEffect(() => {
           content:
             "**Interviewer expectation:** Explain closures and why the `exhaustive-deps` lint rule exists — silencing it is how this bug ships.",
         },
+        { type: "link", href: "https://react.dev/reference/react/useEffect#updating-state-based-on-previous-state-from-an-effect", label: "📖 React docs — Updating state from an Effect" },
       ],
     },
     {
@@ -299,6 +307,7 @@ useEffect(() => {
           content:
             "**Interviewer expectation:** Mention `AbortController` (or an `ignore` flag) and that TanStack Query handles this for you.",
         },
+        { type: "link", href: "https://react.dev/learn/you-might-not-need-an-effect#fetching-data", label: "📖 React docs — Fetching data in Effects" },
       ],
     },
     {
@@ -340,6 +349,7 @@ const save = useMutation({
           content:
             "**Interviewer expectation:** Separate the two kinds of state; keep Redux or Zustand only for genuine client state.",
         },
+        { type: "link", href: "https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state", label: "📖 TanStack Query — Replaces global state?" },
       ],
     },
     {
@@ -378,6 +388,7 @@ const total = useCartStore(s => s.total);`,
           variant: "info",
           content: "**Interviewer expectation:** Choose by how often the state changes, not by habit.",
         },
+        { type: "link", href: "https://blog.isquaredsoftware.com/2021/01/context-redux-differences/#why-context-is-not-state-management", label: "📖 Mark Erikson — Why Context isn't state mgmt" },
       ],
     },
     {
@@ -420,6 +431,7 @@ const total = useCartStore(s => s.total);`,
           content:
             "**Interviewer expectation:** Where you place boundaries, that errors are logged (Sentry), and what boundaries do not cover.",
         },
+        { type: "link", href: "https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary", label: "📖 React docs — Catching rendering errors" },
       ],
     },
     {
@@ -457,6 +469,7 @@ const total = useCartStore(s => s.total);`,
           content:
             "**Interviewer expectation:** Route-level splitting first, a lazy component needs a `Suspense` boundary, and you verify the result in the bundle report.",
         },
+        { type: "link", href: "https://react.dev/reference/react/lazy#suspense-for-code-splitting", label: "📖 React docs — Lazy-loading with Suspense" },
       ],
     },
     {
@@ -499,6 +512,7 @@ function onChange(e) {
           content:
             "**Interviewer expectation:** It doesn't make rendering faster — it keeps the UI responsive by prioritising work.",
         },
+        { type: "link", href: "https://react.dev/reference/react/useTransition#perform-non-blocking-updates-with-actions", label: "📖 React docs — Non-blocking updates" },
       ],
     },
     {
@@ -543,6 +557,7 @@ useEffect(() => { search(debouncedQuery); }, [debouncedQuery]);`,
           content:
             "**Interviewer expectation:** Cleanup, dependency array, generics — and be ready to explain debounce vs throttle.",
         },
+        { type: "link", href: "https://blog.logrocket.com/create-custom-debounce-hook-react/#writing-custom-debounce-react-hook", label: "📖 LogRocket — Writing a debounce Hook" },
       ],
     },
     {
@@ -581,6 +596,7 @@ useEffect(() => { search(debouncedQuery); }, [debouncedQuery]);`,
           content:
             "**Interviewer expectation:** Prefer `getByRole`, use `findBy` / `waitFor` for async UI, and pair unit tests with a few Playwright end-to-end flows.",
         },
+        { type: "link", href: "https://testing-library.com/docs/guiding-principles/", label: "📖 Testing Library — Guiding principles" },
       ],
     },
 
@@ -628,6 +644,7 @@ const { register, handleSubmit, formState: { errors } } = useForm<Checkout>();
           content:
             "**Interviewer expectation:** When each style fits, the re-render cost, and schema validation (Zod) with a form library.",
         },
+        { type: "link", href: "https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components", label: "📖 React docs — Controlled vs uncontrolled" },
       ],
     },
     {
@@ -678,6 +695,7 @@ const inputRef = useRef<HTMLInputElement>(null);
           content:
             "**Interviewer expectation:** State vs ref (re-render or not), refs as the fix for stale closures, and not reading refs for display values.",
         },
+        { type: "link", href: "https://react.dev/learn/referencing-values-with-refs#when-to-use-refs", label: "📖 React docs — When to use refs" },
       ],
     },
     {
@@ -733,6 +751,7 @@ dispatch({ type: "add", item });`,
           content:
             "**Interviewer expectation:** Pure reducers, typed actions, and a state-machine style (`idle → paying → paid`) instead of several booleans.",
         },
+        { type: "link", href: "https://react.dev/learn/extracting-state-logic-into-a-reducer#comparing-usestate-and-usereducer", label: "📖 React docs — useState vs useReducer" },
       ],
     },
     {
@@ -779,6 +798,7 @@ dispatch({ type: "add", item });`,
           content:
             "**Interviewer expectation:** The exact timing (before vs after paint) and a real use case: measuring DOM size or position.",
         },
+        { type: "link", href: "https://react.dev/reference/react/useLayoutEffect#measuring-layout-before-the-browser-repaints-the-screen", label: "📖 React docs — Measuring layout before paint" },
       ],
     },
     {
@@ -824,6 +844,7 @@ function onBuy() { api.buy(item); showToast("Added"); }`,
           content:
             "**Interviewer expectation:** Effects for external sync only; derive during render, use `key` to reset, and `useMemo` if the calculation is expensive.",
         },
+        { type: "link", href: "https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state", label: "📖 React docs — Derived state without Effects" },
       ],
     },
     {
@@ -876,6 +897,7 @@ export function AddToCart({ productId }) {
           content:
             "**Interviewer expectation:** What runs where, the server/client boundary, and what you can pass across it (serialisable props).",
         },
+        { type: "link", href: "https://react.dev/reference/rsc/server-components#server-components-with-a-server", label: "📖 React docs — Server Components" },
       ],
     },
     {
@@ -918,6 +940,7 @@ export function AddToCart({ productId }) {
           content:
             "**Interviewer expectation:** Why thousands of DOM nodes are slow, windowing vs pagination, and the accessibility trade-off.",
         },
+        { type: "link", href: "https://web.dev/articles/virtualize-long-lists-react-window#why_is_this_useful", label: "📖 web.dev — Why virtualize long lists" },
       ],
     },
     {
@@ -965,6 +988,7 @@ import DOMPurify from "dompurify";
           content:
             "**Interviewer expectation:** Why JSX is safe by default, the specific escape hatches, sanitising, and where tokens should live.",
         },
+        { type: "link", href: "https://legacy.reactjs.org/docs/introducing-jsx.html#jsx-prevents-injection-attacks", label: "📖 React docs — JSX prevents injection" },
       ],
     },
     {
@@ -1020,6 +1044,7 @@ import DOMPurify from "dompurify";
           content:
             "**Interviewer expectation:** The pending and error handling React now does for you, and optimistic updates with rollback.",
         },
+        { type: "link", href: "https://react.dev/blog/2024/12/05/react-19#actions", label: "📖 React 19 blog — Actions" },
       ],
     },
     {
@@ -1068,6 +1093,7 @@ import DOMPurify from "dompurify";
           content:
             "**Interviewer expectation:** Semantic HTML first, labels, focus management, and automated plus manual testing.",
         },
+        { type: "link", href: "https://legacy.reactjs.org/docs/accessibility.html#semantic-html", label: "📖 React docs — Semantic HTML" },
       ],
     },
 
