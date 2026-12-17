@@ -28,6 +28,7 @@ export function QuestionCard({
 
   return (
     <div
+      data-edit-scope={item.id}
       className={[
         "glass-strong animate-pop-in group overflow-hidden rounded-3xl transition-all duration-300",
         open ? "shadow-glow" : "hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]",

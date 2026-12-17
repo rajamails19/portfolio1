@@ -260,6 +260,467 @@ export const qansChaatSection: Section = {
       ],
     },
     {
+      id: "pw-flaky-tests-ci",
+      category: "Playwright",
+      question: "A test passes locally but fails randomly in CI. How do you find and fix the flakiness in Playwright?",
+      tags: ["Playwright", "Flaky Tests"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Don't just add retries — find the cause. Record a ==trace== for failed runs, then look for the usual suspects: fixed sleeps (`waitForTimeout`), one-shot checks instead of web-first assertions, tests sharing data, and a slower CI machine.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// playwright.config.ts
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,
+  use: {
+    trace: 'on-first-retry',          // full timeline of the failed retry
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+});`,
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `npx playwright test checkout.spec.ts --repeat-each=20 --workers=4   # reproduce the flake
+npx playwright show-trace trace.zip                                  # replay what happened`,
+        },
+        {
+          type: "text",
+          content:
+            "A test that only passes after a retry is reported as ==flaky== — track those and fix them; never hide them.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** An attendant can wave you through when self-checkout refuses a scan — but the real fix is the scale or the barcode, not the attendant.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A method — reproduce with `--repeat-each`, read the trace, fix the root cause — instead of \"increase the timeout\".",
+        },
+      ],
+    },
+    {
+      id: "pw-web-first-assertions",
+      category: "Playwright",
+      question: "Why does Playwright recommend web-first assertions instead of checking values yourself?",
+      tags: ["Playwright", "Assertions"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A web-first assertion like `expect(locator).toBeVisible()` ==retries until it is true== or the timeout hits. A manual check such as `await locator.isVisible()` reads the page once and returns immediately, so a slow render fails the test.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Flaky: reads once, never waits
+expect(await page.getByText('Order placed').isVisible()).toBe(true);
+
+// Reliable: retries until visible (default 5s)
+await expect(page.getByText('Order placed')).toBeVisible();
+
+// Same for counts, text and URL
+await expect(page.getByRole('row')).toHaveCount(5);
+await expect(page).toHaveURL(/orders/);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Glancing once at the pickup board and leaving, versus standing there until your order number appears.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Actions auto-wait, assertions retry — and `waitForTimeout` is a last resort.",
+        },
+      ],
+    },
+    {
+      id: "pw-timeouts-explained",
+      category: "Playwright",
+      question: "Explain the different timeouts in Playwright: test, expect, action and navigation.",
+      tags: ["Playwright", "Timeouts"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "table",
+          headers: ["Timeout", "Default", "Covers"],
+          rows: [
+            ["**Test**", "30 s", "The whole test, including fixtures and `beforeEach`"],
+            ["**Expect**", "5 s", "One `expect(...)` while it retries"],
+            ["**Action**", "none", "One click, fill or check (capped by the test timeout)"],
+            ["**Navigation**", "none", "`goto`, `waitForURL`, `reload`"],
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `export default defineConfig({
+  timeout: 30_000,                // whole test
+  expect: { timeout: 5_000 },     // each assertion
+  use: {
+    actionTimeout: 10_000,        // each click / fill
+    navigationTimeout: 15_000,    // goto / waitForURL
+  },
+});
+
+test('slow report export', async ({ page }) => {
+  test.slow();                    // triples the timeout for this test only
+});`,
+        },
+        {
+          type: "text",
+          content: "Find out why a step is slow first; raise a timeout only for a genuinely slow step.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Three timers at a deli — the whole visit (test), waiting for your number to flash (expect), and the clerk slicing one item (action).",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Name all four, know the defaults, and explain why you don't simply raise the global timeout.",
+        },
+      ],
+    },
+    {
+      id: "pw-network-mocking",
+      category: "Playwright",
+      question: "How do you mock or intercept network calls in Playwright, and when should you?",
+      tags: ["Playwright", "Network"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`page.route()` intercepts a request so you can ==fulfil it with fake data, change it, or fail it==. Use it for hard-to-reach states (500 error, empty list, slow response) and to keep UI tests independent of an unstable backend. Keep a few true end-to-end tests with no mocks.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `test('shows an error banner when the orders API fails', async ({ page }) => {
+  await page.route('**/api/orders', route =>
+    route.fulfill({ status: 500, json: { message: 'Server error' } })
+  );
+
+  await page.goto('/orders');
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+});
+
+// Wait for a real call instead of sleeping
+const responsePromise = page.waitForResponse('**/api/cart');
+await page.getByRole('button', { name: 'Add to cart' }).click();
+expect((await responsePromise).status()).toBe(200);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A flight simulator — you practise the engine failure without waiting for a real one.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `fulfill` / `continue` / `abort`, `waitForResponse`, and the trade-off — mocks are fast but can hide real integration bugs.",
+        },
+      ],
+    },
+    {
+      id: "pw-pom-with-fixtures",
+      category: "Playwright",
+      question: "How do you structure a Playwright framework? How do Page Objects and fixtures work together?",
+      tags: ["Playwright", "Framework Design"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Put page logic in ==Page Object classes==, then hand them to tests through ==custom fixtures==, so tests never write `new CartPage(page)` themselves. Setup and teardown come for free.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// pages/cart.page.ts
+export class CartPage {
+  constructor(private page: Page) {}
+  async add(item: string) {
+    await this.page.getByRole('button', { name: 'Add ' + item }).click();
+  }
+  total() { return this.page.getByTestId('cart-total'); }
+}
+
+// fixtures.ts
+export const test = base.extend<{ cartPage: CartPage }>({
+  cartPage: async ({ page }, use) => {
+    await page.goto('/cart');
+    await use(new CartPage(page));
+  },
+});
+
+// cart.spec.ts
+test('adds milk', async ({ cartPage }) => {
+  await cartPage.add('Milk');
+  await expect(cartPage.total()).toHaveText('$3.49');
+});`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Trained cashiers are the page objects; the fixture is the manager who opens the register and hands you a ready cashier every shift.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Locators and actions inside page objects, assertions in tests, and why fixtures beat `beforeEach` for reuse.",
+        },
+      ],
+    },
+    {
+      id: "pw-api-seeding-test-isolation",
+      category: "Playwright",
+      question: "How do you keep UI tests fast and independent? (API setup, UI verification)",
+      tags: ["Playwright", "Test Data"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Create the test data through the ==API== (fast and reliable) and use the UI only for the behaviour under test. Every test makes its own data with a unique value, so tests never depend on each other or on run order. Cleanup goes in fixture teardown so it runs even when the test fails.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `const test = base.extend<{ order: string }>({
+  order: async ({ request }, use) => {
+    const id = 'ORD-' + Date.now();
+    await request.post('/api/orders', { data: { id, status: 'REFUNDED' } });
+    await use(id);                                  // the test runs here
+    await request.delete('/api/orders/' + id);      // runs even if the test failed
+  },
+});
+
+test('customer sees a refunded order', async ({ page, order }) => {
+  await page.goto('/orders/' + order);
+  await expect(page.getByText('Refunded')).toBeVisible();
+});`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** To test the returns desk you don't buy and use a product first — you hand the clerk a prepared receipt.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Unique data per test, no shared state, and teardown that survives failures.",
+        },
+      ],
+    },
+    {
+      id: "pw-frames-popups-shadow-dom",
+      category: "Playwright",
+      question: "How do you handle iframes, popups / new tabs and Shadow DOM in Playwright?",
+      tags: ["Playwright", "Locators"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "All three work through locators — no manual `switchTo()` like Selenium. Shadow DOM is pierced automatically, iframes need `frameLocator`, and for popups you ==start listening before the click==.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// iframe
+const payment = page.frameLocator('#payment-iframe');
+await payment.getByLabel('Name on card').fill('Test User');
+
+// popup / new tab: wait for the event BEFORE clicking
+const popupPromise = page.waitForEvent('popup');
+await page.getByRole('link', { name: 'Terms' }).click();
+const popup = await popupPromise;
+await expect(popup).toHaveURL(/terms/);
+
+// Shadow DOM: normal locators just work
+await page.getByRole('button', { name: 'Confirm' }).click();`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A pharmacy window inside the store — same building, but you walk to the right counter with `frameLocator`.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Contrast with Selenium's `switchTo`, and know the promise-before-click pattern for popups.",
+        },
+      ],
+    },
+    {
+      id: "pw-visual-regression",
+      category: "Playwright",
+      question: "How does visual regression testing work in Playwright?",
+      tags: ["Playwright", "Visual Testing"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`toHaveScreenshot()` saves a screenshot on the first run as the ==baseline==; later runs compare against it and fail on pixel differences. Mask or freeze anything that changes (dates, ads, animations).",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `test('home page looks right', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveScreenshot('home.png', {
+    mask: [page.getByTestId('promo-banner'), page.getByTestId('clock')],
+    maxDiffPixelRatio: 0.01,
+    animations: 'disabled',
+  });
+});`,
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `npx playwright test --update-snapshots    # accept an intentional UI change`,
+        },
+        {
+          type: "text",
+          content:
+            "Generate and compare baselines on the same OS and browser (a Docker image in CI) — fonts render differently across machines.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A spot-the-difference puzzle — same picture before and after, with every change circled for you.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Baselines, masking, thresholds, and the cross-OS font problem.",
+        },
+      ],
+    },
+    {
+      id: "pw-sharding-ci",
+      category: "Playwright",
+      question: "How do you run a 500-test Playwright suite quickly in CI?",
+      tags: ["Playwright", "CI/CD"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Three levers: ==workers== (parallel on one machine), ==sharding== (split across machines) and running only what is needed (tags, changed areas). Keep tests independent so they can run in any order.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `export default defineConfig({
+  fullyParallel: true,
+  workers: process.env.CI ? 4 : undefined,
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
+  ],
+});`,
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `npx playwright test --shard=1/4        # machine 1 of 4 (one CI matrix job each)
+npx playwright test --grep @smoke       # only tests tagged @smoke
+npx playwright merge-reports ./blobs    # combine the shard reports into one`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Opening four checkout lanes instead of one — each lane (shard) serves a quarter of the queue.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Workers vs shards, `fullyParallel`, merging reports, and why dependent tests break parallelism.",
+        },
+      ],
+    },
+    {
+      id: "pw-migrate-from-selenium",
+      category: "Playwright",
+      question: "How would you migrate a 2,000-test Selenium suite to Playwright?",
+      tags: ["Playwright", "Migration"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content: "Don't rewrite everything at once. Run both side by side and move in slices:",
+        },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "**Pilot** the 20–30 most flaky or most valuable tests — prove the gain in speed and stability.",
+            "Keep the same **Page Object interfaces** so test intent doesn't change; only the driver layer is rewritten.",
+            "Write all **new tests** in Playwright; migrate old ones when they are touched or when they flake.",
+            "Run both suites in CI until the Selenium coverage is retired; track pass rate and runtime.",
+            "Agree conventions (locators, fixtures, naming) and train the team before scaling.",
+          ],
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `// Selenium (Java): explicit wait, then click
+wait.until(ExpectedConditions.elementToBeClickable(By.id("pay"))).click();`,
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Playwright: the click waits for the button by itself
+await page.getByRole('button', { name: 'Pay' }).click();`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Renovating a store while it stays open — one aisle at a time, never closing the whole store.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A phased plan with measurable outcomes and controlled risk — not \"rewrite everything\".",
+        },
+      ],
+    },
+    {
       id: "what-is-selenium",
       category: "Selenium",
       question: "What is Selenium?",
@@ -601,6 +1062,435 @@ export const qansChaatSection: Section = {
             ["**Execute only impacted tests**", "Avoid unnecessary test runs"],
             ["**Independent test cases**", "Remove ordering and shared-state bottlenecks"],
           ],
+        },
+      ],
+    },
+    {
+      id: "sel-mixing-implicit-explicit-waits",
+      category: "Selenium",
+      question: "Why is mixing implicit and explicit waits a bad idea?",
+      tags: ["Selenium", "Waits"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "When both are set, the timeouts can ==add up or behave unpredictably== — a test you expect to fail in 10 seconds may hang much longer. Pick one. **Explicit waits** (wait for a specific condition) are the recommended choice. Never use `Thread.sleep`.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `// Pick ONE style: an explicit wait on a specific condition
+WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+WebElement pay = wait.until(ExpectedConditions.elementToBeClickable(By.id("pay")));
+pay.click();
+
+// ...and do NOT also set this
+driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Two cashiers each told to wait 10 seconds for you — nobody knows whose wait the line is on, so it can take 20.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Explicit waits with `ExpectedConditions`, why `Thread.sleep` slows and flakes tests, and fluent wait for custom polling.",
+        },
+      ],
+    },
+    {
+      id: "sel-stale-element-reference",
+      category: "Selenium",
+      question: "What causes `StaleElementReferenceException` and how do you fix it properly?",
+      tags: ["Selenium", "Exceptions"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "The element you found was ==removed or re-rendered== (page refresh, AJAX update, re-sorted list), so the stored `WebElement` points at something that no longer exists. Fix it by locating the element again right before use — not by catching and ignoring the error.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `// Bug: element stored, page re-renders, reference goes stale
+WebElement row = driver.findElement(By.id("order-row"));
+refreshButton.click();
+row.getText();                    // StaleElementReferenceException
+
+// Fix: keep the locator, find it again at the moment of use
+By rowLocator = By.id("order-row");
+refreshButton.click();
+String text = wait.until(ExpectedConditions.visibilityOfElementLocated(rowLocator)).getText();`,
+        },
+        {
+          type: "text",
+          content:
+            "Store `By` locators in page objects, not `WebElement`s, or wrap the call in `ExpectedConditions.refreshed(...)`.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A photo of a shelf label taken before the staff restocked — the photo still shows the old product.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** The root cause (the DOM changed) and a durable fix (re-locate / `refreshed`), not a blind retry loop.",
+        },
+      ],
+    },
+    {
+      id: "sel-threadlocal-parallel",
+      category: "Selenium",
+      question: "How do you run Selenium tests in parallel safely with TestNG?",
+      tags: ["Selenium", "Parallel Execution"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`WebDriver` is ==not thread-safe==. If parallel tests share one static driver they click in each other's browsers. Give every thread its own driver with `ThreadLocal`, and keep tests independent.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `public class DriverFactory {
+    private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
+
+    public static void start() { DRIVER.set(new ChromeDriver()); }
+    public static WebDriver get() { return DRIVER.get(); }
+    public static void quit() { DRIVER.get().quit(); DRIVER.remove(); }
+}`,
+        },
+        {
+          type: "code",
+          language: "xml",
+          content: `<suite name="Regression" parallel="methods" thread-count="4">`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Four cashiers can't share one cash drawer — each gets their own.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `ThreadLocal`, calling `remove()` after `quit()` to avoid leaks, and independent test data.",
+        },
+      ],
+    },
+    {
+      id: "sel-retry-analyzer-flaky",
+      category: "Selenium",
+      question: "How do you handle flaky tests in a Selenium + TestNG framework?",
+      tags: ["Selenium", "Flaky Tests"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Find the cause first (waits, shared data, environment). Use `IRetryAnalyzer` as a ==safety net, not the fix==: retry once, and report retried tests as flaky so they get repaired.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `public class RetryOnce implements IRetryAnalyzer {
+    private int attempt = 0;
+
+    @Override
+    public boolean retry(ITestResult result) {
+        return attempt++ < 1;          // one retry only
+    }
+}
+
+@Test(retryAnalyzer = RetryOnce.class)
+public void placeOrder() { /* ... */ }`,
+        },
+        {
+          type: "text",
+          content: "Retrying everything hides real bugs and doubles the run time.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Swiping a card again after a reader glitch is fine once — a reader that fails every third swipe needs replacing.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Root-cause thinking, a limited retry policy, and a way to track flaky tests over time.",
+        },
+      ],
+    },
+    {
+      id: "sel-selenium-4-features",
+      category: "Selenium",
+      question: "What's new in Selenium 4 that you actually use?",
+      tags: ["Selenium", "Selenium 4"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "table",
+          headers: ["Feature", "What it gives you"],
+          rows: [
+            ["**Relative locators**", "Find elements by position — `above`, `below`, `toLeftOf`"],
+            ["**`newWindow`**", "Open a new tab or window and switch to it in one line"],
+            ["**Element screenshots**", "Capture one element, not the whole page"],
+            ["**Selenium Manager**", "Downloads the matching browser driver automatically (4.6+)"],
+            ["**Grid 4 + CDP / BiDi**", "Docker-friendly Grid; network and console access through DevTools"],
+          ],
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `// Relative locator: the price label below the product name
+WebElement price = driver.findElement(
+    RelativeLocator.with(By.tagName("span")).below(By.id("product-name")));
+
+// New tab in one line
+driver.switchTo().newWindow(WindowType.TAB);
+
+// Screenshot of a single element
+File cart = driver.findElement(By.id("cart")).getScreenshotAs(OutputType.FILE);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Finding a price tag as \"the one under the milk\" instead of by aisle-and-shelf coordinates.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Features you have really used, not a memorised list — relative locators and Selenium Manager are the usual ones.",
+        },
+      ],
+    },
+    {
+      id: "sel-headless-ci-options",
+      category: "Selenium",
+      question: "How do you run Selenium tests headless in CI, and how are browser drivers managed?",
+      tags: ["Selenium", "CI/CD"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Since Selenium 4.6, ==Selenium Manager== finds or downloads the matching browser driver for you — no manual `chromedriver` or WebDriverManager. A CI machine has no screen, so run headless with a fixed window size.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `ChromeOptions options = new ChromeOptions();
+options.addArguments("--headless=new");
+options.addArguments("--window-size=1920,1080");                   // headless default is small
+options.addArguments("--no-sandbox", "--disable-dev-shm-usage");   // Docker / Linux CI
+
+WebDriver driver = new ChromeDriver(options);                      // no driver setup needed`,
+        },
+        {
+          type: "text",
+          content:
+            "A fixed window size stops tests that pass locally from failing headless because the layout collapsed to its mobile version.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Counting stock after closing time — the same count, with no customers on the floor.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Headless flags, window size, Docker-specific flags, and that driver management is automatic now.",
+        },
+      ],
+    },
+    {
+      id: "sel-grid-docker-ci",
+      category: "Selenium",
+      question: "How does Selenium Grid 4 work, and how do you run it in Docker for CI?",
+      tags: ["Selenium", "Grid"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Grid 4 has four parts: the **Router** (receives requests), the **Distributor** (picks a Node), the **Session Map** (tracks sessions) and the **Nodes** (run the browsers). Tests connect with `RemoteWebDriver`. Docker lets the pipeline ==spin the grid up on demand==.",
+        },
+        {
+          type: "code",
+          language: "yaml",
+          content: `services:
+  selenium-hub:
+    image: selenium/hub:4
+    ports: ["4444:4444"]
+  chrome:
+    image: selenium/node-chrome:4
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443`,
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `WebDriver driver = new RemoteWebDriver(
+    new URL("http://localhost:4444"), new ChromeOptions());`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A call centre — the router answers, the distributor hands the call to a free agent, and the agents (nodes) do the work.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** The four components, `RemoteWebDriver`, scaling nodes, and why `shm_size` matters for Chrome in Docker.",
+        },
+      ],
+    },
+    {
+      id: "sel-data-driven-dataprovider",
+      category: "Selenium",
+      question: "How do you do data-driven testing in Selenium with TestNG?",
+      tags: ["Selenium", "Data Driven"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Separate the test logic from the data. A TestNG `@DataProvider` feeds the same test many rows — read from Excel, CSV, JSON or a database — so a new case is ==a new row, not a new method==.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `@DataProvider(name = "logins")
+public Object[][] logins() {
+    return new Object[][] {
+        { "valid@shop.com", "Pass@123", true  },
+        { "valid@shop.com", "wrong",    false },
+        { "",               "Pass@123", false },
+    };
+}
+
+@Test(dataProvider = "logins")
+public void loginTest(String email, String password, boolean ok) {
+    loginPage.login(email, password);
+    Assert.assertEquals(homePage.isLoggedIn(), ok);
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** One cashier-training script, run again with a different shopper's basket each time.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Externalised data, `parallel = true` on a provider, and keeping real credentials out of data files.",
+        },
+      ],
+    },
+    {
+      id: "sel-click-intercepted-fix",
+      category: "Selenium",
+      question: "`ElementClickInterceptedException` — why does it happen and how do you fix it?",
+      tags: ["Selenium", "Exceptions"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Another element (cookie banner, loading overlay, sticky header) is ==covering the target== at the click point. Wait for the blocker to disappear, scroll the element into view, then click. A JavaScript click is the last resort — it skips what a real user could do and can hide real bugs.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `// 1) wait for the blocker to go away
+wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector(".loading-overlay")));
+
+// 2) bring the target into view, then click
+WebElement pay = wait.until(ExpectedConditions.elementToBeClickable(By.id("pay")));
+((JavascriptExecutor) driver).executeScript(
+    "arguments[0].scrollIntoView({block: 'center'});", pay);
+pay.click();
+
+// Last resort only
+((JavascriptExecutor) driver).executeScript("arguments[0].click();", pay);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A shopper's cart blocking the shelf — you wait for it to move; you don't reach through it.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Diagnose what is covering the element, and explain why a JS click can hide a genuine usability bug.",
+        },
+      ],
+    },
+    {
+      id: "sel-testng-listener-screenshot",
+      category: "Selenium",
+      question: "How do you capture a screenshot automatically when a test fails?",
+      tags: ["Selenium", "Reporting"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Use a TestNG ==listener== so the logic lives in one place instead of every test. `onTestFailure` takes the screenshot and attaches it to the report (Allure or Extent).",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `public class FailureListener implements ITestListener {
+    @Override
+    public void onTestFailure(ITestResult result) {
+        WebDriver driver = DriverFactory.get();
+        byte[] png = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+        Allure.addAttachment("Failure - " + result.getName(),
+                new ByteArrayInputStream(png));
+    }
+}
+
+@Listeners(FailureListener.class)
+public class CheckoutTests { /* ... */ }`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The store's security camera records by itself — you don't need a person watching every aisle.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Listeners instead of copy-pasted try/catch, and adding the page URL and browser logs next to the screenshot.",
         },
       ],
     },
@@ -1136,105 +2026,393 @@ export const qansChaatSection: Section = {
       ],
     },
     {
-      id: "what-is-chaat",
+      id: "qa-test-automation-pyramid",
       category: "Basics",
-      question: "What actually makes something a 'chaat'?",
-      tags: ["Fundamentals", "Chaat"],
-      difficulty: "Easy",
-      answer: [
-        {
-          type: "text",
-          content:
-            "==Chaat== is not a single dish — it's a **flavor architecture**. Every real chaat balances __six sensations at once__: sweet, sour, salty, spicy, crunchy, and creamy. Miss one and the plate falls flat.",
-        },
-        { type: "heading", content: "The six-layer stack" },
-        {
-          type: "flow",
-          title: "How a plate of chaat is built",
-          direction: "vertical",
-          nodes: [
-            { label: "Base", sub: "Puri, papdi, tikki, sev", tone: "ember" },
-            { label: "Cool", sub: "Yogurt / dahi", tone: "sky" },
-            { label: "Sweet-sour", sub: "Imli (tamarind) chutney", tone: "ember" },
-            { label: "Green heat", sub: "Mint-coriander chutney", tone: "mint" },
-            { label: "Spice dust", sub: "Chaat masala, chilli, jeera", tone: "gold" },
-            { label: "Crunch", sub: "Sev, pomegranate, onion", tone: "ember" },
-          ],
-        },
-        {
-          type: "callout",
-          variant: "tip",
-          content:
-            "Golden rule: **assemble to order**. A chaat that sits for two minutes is a chaat that surrendered — the base goes soggy, the crunch dies, the plate loses its voice.",
-        },
-      ],
-    },
-    {
-      id: "chaat-masala",
-      category: "Basics",
-      question: "What's actually inside chaat masala?",
-      tags: ["Spices", "Fundamentals"],
-      difficulty: "Easy",
-      answer: [
-        {
-          type: "text",
-          content:
-            "The signature funk of chaat masala comes from ==black salt (kala namak)== — that eggy, sulfurous note that makes tamarind and yogurt taste ten times louder.",
-        },
-        {
-          type: "table",
-          headers: ["Ingredient", "What it brings"],
-          rows: [
-            ["Black salt (kala namak)", "==The signature funk== — sulfurous, savory"],
-            ["Amchur (dried mango)", "Sharp, fruity sourness"],
-            ["Roasted cumin", "Earthy, warm base note"],
-            ["Black pepper + red chilli", "Slow-building heat"],
-            ["Ajwain, hing, ginger powder", "Digestive lift"],
-          ],
-        },
-        {
-          type: "callout",
-          variant: "warn",
-          content:
-            "If you skip **kala namak**, it's not chaat masala — it's just spice mix. That one ingredient is the whole personality.",
-        },
-      ],
-    },
-    {
-      id: "chutney-trio",
-      category: "Basics",
-      question: "The two chutneys every chaat needs — and why.",
-      tags: ["Chutney", "Balance"],
+      question: "What is the test automation pyramid and why does it matter?",
+      tags: ["Test Strategy", "Fundamentals"],
       difficulty: "Medium",
       answer: [
         {
           type: "text",
           content:
-            "Chaat runs on ==contrast==. You need __one sweet-sour__ and __one hot-fresh__ chutney, sitting side by side, doing opposite jobs.",
+            "Write ==many fast unit tests, fewer API tests, and few UI tests==. The higher you go, the slower, costlier and flakier the test. An \"ice-cream cone\" (mostly UI tests) means a slow pipeline and constant maintenance.",
         },
-        { type: "heading", content: "Imli (tamarind) chutney" },
         {
-          type: "list",
-          items: [
-            "Soak seedless tamarind in warm water, mash, strain the pulp.",
-            "Simmer with jaggery/gur, roasted cumin, red chilli, black salt, and a pinch of ginger powder.",
-            "Cook until it coats a spoon — thick, dark, glossy.",
-          ],
-        },
-        { type: "heading", content: "Hari (green) chutney" },
-        {
-          type: "list",
-          items: [
-            "Blend fresh **coriander + mint** with green chilli, garlic, ginger, lemon, salt.",
-            "Add a spoon of yogurt or roasted chana to keep the color from oxidizing.",
-            "Keep it __thick__ — a watery green chutney drowns the puri.",
+          type: "flow",
+          title: "Test automation pyramid",
+          direction: "vertical",
+          nodes: [
+            { label: "UI / End-to-end", sub: "Few — critical user journeys only", tone: "ember" },
+            { label: "API / Service", sub: "Some — business rules and contracts", tone: "sky" },
+            { label: "Unit", sub: "Many — fast, run on every commit", tone: "mint" },
           ],
         },
         {
           type: "callout",
           variant: "tip",
           content:
-            "Make both fresh in the morning. Store in glass, not steel — metal dulls the mint within a day.",
+            "**Analogy:** A store checks most items with a quick glance, some with a closer count, and walks the full customer journey only a few times.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** The trade-offs (speed, cost, flakiness) and where you would put each kind of check.",
+        },
+      ],
+    },
+    {
+      id: "qa-what-to-automate",
+      category: "Basics",
+      question: "How do you decide what to automate and what to keep manual?",
+      tags: ["Test Strategy", "Automation"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Automate where the ==return on investment== is highest: frequency × stability × business risk. Keep manual where human judgment matters.",
+        },
+        {
+          type: "table",
+          headers: ["Automate", "Keep manual"],
+          rows: [
+            ["Repeated every release (regression, smoke)", "Exploratory testing"],
+            ["Stable features with clear expected results", "Look-and-feel and usability judgment"],
+            ["High business risk (login, checkout, payments)", "One-off or short-lived features"],
+            ["Many input combinations (data-driven)", "Features that change every sprint"],
+            ["Cross-browser and cross-device checks", "Setups that need physical hardware"],
+          ],
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Automate the barcode scan every shopper repeats; keep a human to judge whether the produce looks fresh.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** ROI reasoning — not \"automate everything\".",
+        },
+      ],
+    },
+    {
+      id: "qa-shift-left-ci-pipeline",
+      category: "Basics",
+      question: "What is shift-left testing? Which tests run at which stage of a CI/CD pipeline?",
+      tags: ["Test Strategy", "CI/CD"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Shift-left means testing ==earlier== — requirement reviews, unit tests, static checks — because a bug costs far less to fix before it is merged than after release. Run the fastest tests most often and the slowest least often.",
+        },
+        {
+          type: "flow",
+          title: "Typical pipeline",
+          direction: "horizontal",
+          nodes: [
+            { label: "Commit", sub: "Lint + unit tests", tone: "mint" },
+            { label: "Pull request", sub: "API + smoke tests", tone: "sky" },
+            { label: "Staging", sub: "Full regression, in parallel", tone: "gold" },
+            { label: "Nightly", sub: "Cross-browser, performance", tone: "ember" },
+            { label: "Production", sub: "Smoke + monitoring", tone: "mint" },
+          ],
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Catching a wrong price tag while shelves are being stocked is cheap; catching it at the register is not.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A stage-by-stage answer and a quality gate — the build fails when tests fail.",
+        },
+      ],
+    },
+    {
+      id: "qa-risk-based-testing",
+      category: "Basics",
+      question: "You have two days and 500 test cases. How do you decide what to test first?",
+      tags: ["Test Strategy", "Prioritisation"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Use ==risk-based testing==: priority = likelihood of failure × business impact. Test the riskiest areas first, skip the rest knowingly, and tell stakeholders what was left out.",
+        },
+        {
+          type: "table",
+          headers: ["Area", "Why it is risky", "Order"],
+          rows: [
+            ["**Checkout and payment**", "Money and customer trust are on the line", "First"],
+            ["**Areas changed in this release**", "New code breaks most often", "First"],
+            ["**Login and accounts**", "If broken, nothing else can be reached", "Second"],
+            ["**Rarely used admin settings**", "Low usage and low impact", "Last"],
+          ],
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Before a holiday rush, check the registers and card readers first — not the Wi-Fi in the break room.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A clear prioritisation rule, change-impact analysis, and honest reporting of what was not covered.",
+        },
+      ],
+    },
+    {
+      id: "qa-test-data-management",
+      category: "Basics",
+      question: "How do you manage test data so automated tests stay reliable?",
+      tags: ["Test Data", "Framework Design"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Bad data is a top cause of flaky tests. Never depend on \"whatever is in the database\" — each test should ==create, use and clean up its own data==.",
+        },
+        {
+          type: "list",
+          items: [
+            "**Create** through the API or a database seed before the test — not through the UI.",
+            "**Isolate** with unique values per test (a UUID or timestamp in the email) so parallel runs never collide.",
+            "**Clean up** in teardown, even if the test fails.",
+            "**Protect** personal data: use synthetic data or masked copies — never real customer data.",
+          ],
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `Customer customer = Customer.builder()
+    .email("qa+" + UUID.randomUUID() + "@test.com")   // unique per test
+    .loyaltyTier("GOLD")
+    .build();
+
+customerApi.create(customer);                          // set up through the API, not the UI`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A cooking class where every student gets their own ingredients — nobody's dish depends on someone else's leftovers.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Independence, uniqueness, cleanup and data privacy.",
+        },
+      ],
+    },
+    {
+      id: "qa-tdd-vs-bdd",
+      category: "Basics",
+      question: "TDD vs BDD — what's the difference, and when does BDD actually help?",
+      tags: ["Test Strategy", "BDD"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "table",
+          headers: ["Approach", "Written by", "Focus"],
+          rows: [
+            ["**TDD**", "Developers", "Write a failing unit test, make it pass, refactor"],
+            ["**BDD**", "Business + QA + Dev together", "Shared plain-English scenarios (Given / When / Then)"],
+          ],
+        },
+        {
+          type: "code",
+          language: "gherkin",
+          content: `Feature: Self-checkout approval
+
+  Scenario: Associate approves a flagged basket
+    Given a shopper has scanned 12 items
+    And the scale detects a weight mismatch
+    When the associate reviews the camera and approves it
+    Then the shopper can continue to payment`,
+        },
+        {
+          type: "text",
+          content:
+            "BDD pays off when ==business people actually read and review== the scenarios. If only testers read them, Gherkin is just an extra layer on top of normal automation.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** TDD is the baker checking each recipe step; BDD is the customer and baker agreeing what the finished cake should look like before baking.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** An honest view — BDD is about shared understanding, and Cucumber is only the runner.",
+        },
+      ],
+    },
+    {
+      id: "qa-automation-metrics",
+      category: "Basics",
+      question: "How do you measure whether test automation is actually successful?",
+      tags: ["Test Strategy", "Metrics"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content: "Not by the ==number of tests==. Track outcomes:",
+        },
+        {
+          type: "table",
+          headers: ["Metric", "What it tells you"],
+          rows: [
+            ["**Pass rate and flaky rate**", "Whether the results can be trusted"],
+            ["**Defect escape rate**", "Bugs found in production that tests should have caught"],
+            ["**Execution time**", "How fast the team gets feedback"],
+            ["**Critical-path coverage**", "Whether login, checkout and payments are protected"],
+            ["**Maintenance effort**", "Hours spent fixing tests instead of finding bugs"],
+          ],
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A store isn't judged by how many cameras it has, but by how few incidents slip through.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Outcome metrics tied to business value, and awareness that test count alone is a vanity metric.",
+        },
+      ],
+    },
+    {
+      id: "qa-api-testing-beyond-status-code",
+      category: "Basics",
+      question: "What do you validate in an API test beyond the status code?",
+      tags: ["API Testing", "REST"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A `200` only proves the server answered. Also check the ==response body== (values and types), the **schema**, headers, authentication and permissions, error responses, and response time.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `given()
+    .header("Authorization", "Bearer " + token)
+.when()
+    .get("/orders/42")
+.then()
+    .statusCode(200)
+    .body("status", equalTo("PACKED"))
+    .body(matchesJsonSchemaInClasspath("order-schema.json"))
+    .time(lessThan(800L));`,
+        },
+        {
+          type: "text",
+          content:
+            "Test the negative paths too: missing token (`401`), someone else's order (`403`), unknown id (`404`), bad input (`400`).",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A delivery that arrives (200) isn't a success until you check the box holds the right items.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Schema and negative testing, not just \"status is 200\".",
+        },
+      ],
+    },
+    {
+      id: "qa-severity-vs-priority",
+      category: "Basics",
+      question: "Severity vs priority — what's the difference? Give a real example of each combination.",
+      tags: ["Defects", "Fundamentals"],
+      difficulty: "Easy",
+      answer: [
+        {
+          type: "text",
+          content:
+            "**Severity** = how badly the defect hurts the system (set by QA). **Priority** = how soon it must be fixed (set by the business).",
+        },
+        {
+          type: "table",
+          headers: ["Example", "Severity", "Priority"],
+          rows: [
+            ["Checkout crashes for every shopper", "High", "High"],
+            ["Company name misspelled on the home page", "Low", "High"],
+            ["App crashes on a rarely used old browser", "High", "Low"],
+            ["Small alignment glitch on an admin page", "Low", "Low"],
+          ],
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A broken freezer door is high severity; a misspelled sign at the entrance is low severity but fixed today, because every customer sees it.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Every combination with a real example, and who owns each field.",
+        },
+      ],
+    },
+    {
+      id: "qa-critical-production-bug",
+      category: "Basics",
+      question: "A critical bug is reported in production. Walk me through what you do.",
+      tags: ["Defects", "Incident Handling"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content: "Stay calm and follow an order: ==contain first, then find the root cause==.",
+        },
+        {
+          type: "flow",
+          title: "Production bug response",
+          direction: "vertical",
+          nodes: [
+            { label: "1. Confirm and reproduce", sub: "Is it real? Which users, which version?", tone: "sky" },
+            { label: "2. Assess impact", sub: "How many users, how much money, severity", tone: "gold" },
+            { label: "3. Contain", sub: "Roll back or switch off with a feature flag", tone: "ember" },
+            { label: "4. Fix and verify", sub: "Hotfix, targeted test, quick regression", tone: "mint" },
+            { label: "5. Communicate", sub: "Keep stakeholders updated at each step", tone: "sky" },
+            { label: "6. Root cause and prevent", sub: "Post-mortem, then add an automated test", tone: "gold" },
+          ],
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A spill in the aisle — put up the wet-floor sign first (rollback), then clean it up (hotfix), then find the leak (root cause).",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Impact before blame, a rollback-vs-hotfix decision, clear communication, and a regression test so it never returns.",
         },
       ],
     },

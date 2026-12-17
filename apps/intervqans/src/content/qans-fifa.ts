@@ -166,6 +166,424 @@ export const qansFifaSection: Section = {
       ],
     },
 
+    {
+      id: "react-prevent-rerenders",
+      category: "React",
+      question: "How do you stop unnecessary re-renders? When are `React.memo`, `useMemo` and `useCallback` worth it?",
+      tags: ["React", "Performance"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "==Measure first== with the React Profiler — most re-renders are cheap. Fix only the slow ones. Often the real fix is moving state down into the component that uses it, not memoising.",
+        },
+        {
+          type: "table",
+          headers: ["Tool", "What it caches", "Worth it when"],
+          rows: [
+            ["`React.memo`", "A component's output", "Parent re-renders often, child props rarely change"],
+            ["`useMemo`", "A computed value", "Calculation is expensive, or the value is a prop of a memoised child"],
+            ["`useCallback`", "A function's identity", "Function goes to a memoised child or an effect dependency"],
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `const Row = React.memo(RowImpl);
+
+function Table({ rows, query }) {
+  const visible = useMemo(() => filterRows(rows, query), [rows, query]);
+  const onSelect = useCallback((id) => select(id), []);
+
+  return visible.map(r => <Row key={r.id} row={r} onSelect={onSelect} />);
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** At self-checkout only the scanned item's line should update — not the whole receipt. `memo` is the rule: redraw only if your own line changed.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** You measure first, know memoisation has a cost, and know `useCallback` does nothing unless the child is memoised.",
+        },
+      ],
+    },
+    {
+      id: "react-stale-closure",
+      category: "React",
+      question: "What is a stale closure in a Hook, and how do you fix it?",
+      tags: ["React", "Hooks"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A function remembers the state and props from the render it was created in. An effect or timer created once with `[]` keeps seeing the ==old values== forever.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Bug: count is always 0 inside the interval
+useEffect(() => {
+  const id = setInterval(() => setCount(count + 1), 1000);
+  return () => clearInterval(id);
+}, []);
+
+// Fix: functional update, no dependency on count
+useEffect(() => {
+  const id = setInterval(() => setCount(c => c + 1), 1000);
+  return () => clearInterval(id);
+}, []);`,
+        },
+        {
+          type: "text",
+          content:
+            "Other fixes: add the value to the dependency array, or keep the latest value in a `useRef`.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A photo of your shopping list taken on Monday. Shopping on Friday with that photo means you miss everything added since.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Explain closures and why the `exhaustive-deps` lint rule exists — silencing it is how this bug ships.",
+        },
+      ],
+    },
+    {
+      id: "react-fetch-race-condition",
+      category: "React",
+      question: "How do you avoid race conditions when fetching data in `useEffect`?",
+      tags: ["React", "Async"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "If `id` changes quickly, a slow old response can arrive ==after== the newer one and overwrite it. Cancel the old request in the cleanup function.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `useEffect(() => {
+  const controller = new AbortController();
+
+  fetch("/api/users/" + id, { signal: controller.signal })
+    .then(res => res.json())
+    .then(setUser)
+    .catch(err => {
+      if (err.name !== "AbortError") setError(err);
+    });
+
+  return () => controller.abort();
+}, [id]);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** You change your deli order — you cancel the first ticket so the old order never reaches you.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Mention `AbortController` (or an `ignore` flag) and that TanStack Query handles this for you.",
+        },
+      ],
+    },
+    {
+      id: "react-server-vs-client-state",
+      category: "React",
+      question: "Server state vs client state — why use TanStack Query instead of Redux for API data?",
+      tags: ["React", "State"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "**Server state** lives on the backend and can go stale (orders, users). **Client state** lives only in the UI (open modal, selected tab). TanStack Query manages server state for you: ==caching, de-duplication, retries, background refetch== and invalidation.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `const { data, isPending, error } = useQuery({
+  queryKey: ["orders", storeId],
+  queryFn: () => api.getOrders(storeId),
+  staleTime: 60_000,
+});
+
+const queryClient = useQueryClient();
+const save = useMutation({
+  mutationFn: api.updateOrder,
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
+});`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The warehouse system is the truth; the shelf label is a copy that must be refreshed. Redux makes you write that refresh logic by hand.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Separate the two kinds of state; keep Redux or Zustand only for genuine client state.",
+        },
+      ],
+    },
+    {
+      id: "react-context-vs-store",
+      category: "React",
+      question: "When is React Context the wrong tool, compared to Redux or Zustand?",
+      tags: ["React", "State"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Every component that reads a context re-renders when ==its value changes== — there is no built-in selector. Fine for slow-changing data (theme, logged-in user, locale). Wrong for fast-changing state (cart, form values, live prices).",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Every consumer re-renders on ANY cart change
+<CartContext.Provider value={{ items, total, addItem }}>
+
+// Zustand: each component subscribes to only the slice it uses
+const total = useCartStore(s => s.total);`,
+        },
+        {
+          type: "text",
+          content: "Fixes: split into smaller contexts, memoise the value, or use a store with selectors.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Context is a store-wide announcement — everyone stops to listen. A selector is a pager that buzzes only the person it concerns.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content: "**Interviewer expectation:** Choose by how often the state changes, not by habit.",
+        },
+      ],
+    },
+    {
+      id: "react-error-boundaries",
+      category: "React",
+      question: "How do you handle runtime errors in React? What can an Error Boundary not catch?",
+      tags: ["React", "Errors"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "An **Error Boundary** catches errors thrown ==while rendering== its children and shows a fallback instead of a white screen. It does not catch errors in event handlers, async code (`setTimeout`, promises) or server rendering — use `try/catch` there.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `import { ErrorBoundary } from "react-error-boundary";
+
+<ErrorBoundary
+  fallback={<p>Something went wrong.</p>}
+  onError={(error) => logToSentry(error)}
+>
+  <Dashboard />
+</ErrorBoundary>`,
+        },
+        {
+          type: "text",
+          content: "Use several small boundaries (per widget or route), not one at the root.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A circuit breaker per room — one blown fuse shouldn't black out the whole store.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Where you place boundaries, that errors are logged (Sentry), and what boundaries do not cover.",
+        },
+      ],
+    },
+    {
+      id: "react-code-splitting",
+      category: "React",
+      question: "How do you reduce the initial bundle size of a React app?",
+      tags: ["React", "Performance"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Download only what the current screen needs: ==lazy-load routes== with `React.lazy` + `Suspense`, then trim heavy libraries (find them with a bundle visualizer).",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `const Reports = lazy(() => import("./pages/Reports"));
+
+<Suspense fallback={<Spinner />}>
+  <Routes>
+    <Route path="/reports" element={<Reports />} />
+  </Routes>
+</Suspense>`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** You pick up the aisle flyer for the aisle you walk into — not the whole warehouse catalogue at the door.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Route-level splitting first, a lazy component needs a `Suspense` boundary, and you verify the result in the bundle report.",
+        },
+      ],
+    },
+    {
+      id: "react-usetransition",
+      category: "React",
+      question: "What do `useTransition` and `useDeferredValue` solve in React 18?",
+      tags: ["React", "Concurrent"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "They mark an update as ==non-urgent==. React keeps urgent work (typing, clicking) instant and renders the heavy result in the background — and can interrupt it if the user keeps typing.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `const [text, setText] = useState("");
+const [query, setQuery] = useState("");
+const [isPending, startTransition] = useTransition();
+
+function onChange(e) {
+  setText(e.target.value);                          // urgent: input stays instant
+  startTransition(() => setQuery(e.target.value));  // slow: filter 10k rows
+}`,
+        },
+        {
+          type: "text",
+          content: "Use `useDeferredValue(query)` instead when you don't own the setter (a value from props).",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The cashier greets you at once (urgent) while the bagging finishes a moment later (transition).",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** It doesn't make rendering faster — it keeps the UI responsive by prioritising work.",
+        },
+      ],
+    },
+    {
+      id: "react-usedebounce-hook",
+      category: "React",
+      question: "Live coding: write a `useDebounce` hook for a search box.",
+      tags: ["React", "Custom Hooks"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Return a value that updates only after the user has stopped changing it for `delay` ms. The key is the ==cleanup==: every new keystroke cancels the previous timer.",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `function useDebounce<T>(value: T, delay = 300): T {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debounced;
+}
+
+// usage
+const debouncedQuery = useDebounce(query, 400);
+useEffect(() => { search(debouncedQuery); }, [debouncedQuery]);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** An elevator door waits a few seconds after the last person steps in before it closes.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Cleanup, dependency array, generics — and be ready to explain debounce vs throttle.",
+        },
+      ],
+    },
+    {
+      id: "react-testing-library",
+      category: "React",
+      question: "How do you test a React component? What does React Testing Library encourage?",
+      tags: ["React", "Testing"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Test ==what the user sees and does==, not implementation details like state names or internal methods. Render, interact like a user, assert on visible output. Mock only the network boundary (MSW).",
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `test("adds item to cart", async () => {
+  const user = userEvent.setup();
+  render(<ProductCard name="Milk" />);
+
+  await user.click(screen.getByRole("button", { name: /add to cart/i }));
+
+  expect(screen.getByText(/added/i)).toBeInTheDocument();
+});`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A secret shopper tests the store by buying things — not by opening the back office.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Prefer `getByRole`, use `findBy` / `waitFor` for async UI, and pair unit tests with a few Playwright end-to-end flows.",
+        },
+      ],
+    },
+
     // ── Java ──────────────────────────────────────────────────────────────
     {
       id: "equals-vs-double-equals",
@@ -487,6 +905,428 @@ try {
       ],
     },
 
+    {
+      id: "java-hashmap-internals",
+      category: "Java",
+      question: "How does `HashMap` work internally? Why must you override `hashCode()` together with `equals()`?",
+      tags: ["Java", "Collections"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`hashCode()` picks the **bucket**; inside the bucket, `equals()` finds the exact key. Collisions form a linked list that turns into a balanced tree at 8 entries (Java 8+). The table doubles when it is ==75% full==.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `class Sku {
+    private final String code;
+    Sku(String code) { this.code = code; }
+
+    @Override public boolean equals(Object o) {
+        return o instanceof Sku s && code.equals(s.code);
+    }
+    @Override public int hashCode() { return code.hashCode(); }
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "The contract: equal objects must return the same hash. Break it — or mutate a key after inserting it — and `map.get(key)` returns `null` for a key you just put in.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** `hashCode()` is the aisle number; `equals()` is checking the exact barcode on the shelf.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Buckets, collisions, resizing, the equals/hashCode contract, and why keys should be immutable.",
+        },
+      ],
+    },
+    {
+      id: "java-volatile-synchronized-atomic",
+      category: "Java",
+      question: "`synchronized` vs `volatile` vs `AtomicInteger` — when do you use which?",
+      tags: ["Java", "Concurrency"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "table",
+          headers: ["Tool", "Gives you", "Use it for"],
+          rows: [
+            ["`volatile`", "Visibility only — every thread sees the latest value", "A flag such as `running = false`"],
+            ["`synchronized`", "Visibility + one thread at a time", "Several fields that change together"],
+            ["`AtomicInteger`", "Lock-free atomic read-modify-write", "Counters, sequence numbers"],
+          ],
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `private volatile boolean running = true;        // visibility only
+private final AtomicInteger hits = new AtomicInteger();
+
+hits.incrementAndGet();   // safe
+count++;                  // NOT safe, even if count is volatile`,
+        },
+        {
+          type: "text",
+          content:
+            "`count++` is three steps (read, add, write), so two threads can interleave and ==lose an update==. `volatile` doesn't fix that.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** `volatile` is a scoreboard everyone can see. Two people updating it at the same instant can still lose a point — that needs an atomic or a lock.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Visibility vs atomicity — the difference most candidates blur.",
+        },
+      ],
+    },
+    {
+      id: "java-completablefuture-parallel",
+      category: "Java",
+      question: "How do you call two slow services in parallel and combine the results?",
+      tags: ["Java", "Concurrency"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Run each call on a thread pool with `CompletableFuture`, then combine when both finish. Total time is the ==slower call==, not the sum.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `ExecutorService pool = Executors.newFixedThreadPool(8);
+
+CompletableFuture<Price> price =
+    CompletableFuture.supplyAsync(() -> pricingClient.get(sku), pool);
+CompletableFuture<Stock> stock =
+    CompletableFuture.supplyAsync(() -> inventoryClient.get(sku), pool);
+
+ProductView view = price
+    .thenCombine(stock, ProductView::new)
+    .orTimeout(2, TimeUnit.SECONDS)
+    .exceptionally(ex -> ProductView.fallback(sku))
+    .join();`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Two cashiers each scan half the cart; the bill prints when both are done.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A dedicated pool for blocking I/O (not the common pool), a timeout, and a fallback when one call fails.",
+        },
+      ],
+    },
+    {
+      id: "java-streams-flatmap-parallel",
+      category: "Java",
+      question: "`map` vs `flatMap` in Streams — and when should you avoid `parallelStream()`?",
+      tags: ["Java", "Streams"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`map` turns one element into one element. `flatMap` turns one element into many and ==flattens== them into a single stream. Avoid `parallelStream()` for blocking I/O or small lists — it shares the common pool and the overhead often costs more than it saves.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `List<String> skus = orders.stream()
+    .flatMap(o -> o.getLines().stream())   // one Order -> many Lines
+    .map(Line::getSku)
+    .distinct()
+    .toList();
+
+Map<String, Long> ordersPerStore = orders.stream()
+    .collect(Collectors.groupingBy(Order::getStore, Collectors.counting()));`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Unpacking boxes — `map` takes one item out of each box; `flatMap` pours every box's contents onto one tray.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Lazy evaluation, `groupingBy`, and a clear reason why parallel streams can backfire.",
+        },
+      ],
+    },
+    {
+      id: "java-optional-usage",
+      category: "Java",
+      question: "How should you use `Optional` — and what are the common misuses?",
+      tags: ["Java", "Best Practices"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`Optional` is a ==return type== that says \"there may be no result\". Don't use it for fields, method parameters or collections (return an empty list). Avoid `get()` — use `map`, `orElseThrow` or `orElseGet`.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `String city = findCustomer(id)            // Optional<Customer>
+    .map(Customer::getAddress)
+    .map(Address::getCity)
+    .orElse("Unknown");
+
+// orElse() always builds the default; orElseGet() only when empty
+.orElseGet(() -> loadDefaultFromDb());`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** An \"out of stock\" shelf tag — the caller is forced to read it before reaching for the item.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Chaining with `map`, `orElse` vs `orElseGet`, and knowing it is not for fields or parameters.",
+        },
+      ],
+    },
+    {
+      id: "java-debug-memory-leak",
+      category: "Java",
+      question: "Your service throws `OutOfMemoryError` in production. How do you find the leak?",
+      tags: ["Java", "JVM"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "Confirm the heap keeps growing **after** full GCs (monitoring or GC logs).",
+            "Capture a ==heap dump==.",
+            "Open it in Eclipse MAT or VisualVM — read the dominator tree and \"path to GC roots\" for the biggest retained objects.",
+          ],
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `# dump automatically when the JVM runs out of memory
+java -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps -jar app.jar
+
+# or take one from a running process
+jcmd <pid> GC.heap_dump /dumps/heap.hprof`,
+        },
+        {
+          type: "text",
+          content:
+            "Usual suspects: static collections that only grow, unbounded caches, unclosed streams or connections, `ThreadLocal` in thread pools, listeners never removed.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A stockroom that keeps filling up — you don't count boxes, you find which supplier never stopped delivering.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A calm, ordered process — dump, analyse, find the GC root — instead of just \"increase -Xmx\".",
+        },
+      ],
+    },
+    {
+      id: "java-immutable-class-records",
+      category: "Java",
+      question: "How do you create an immutable class? Where do `record`s fit?",
+      tags: ["Java", "Design"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "`final` class, `final` fields, no setters, and defensive copies of mutable inputs. Since Java 16 a ==`record`== gives you all of that, plus `equals`, `hashCode` and `toString`, for free.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `public record Money(BigDecimal amount, String currency) {
+    public Money {                      // compact constructor = validation
+        if (amount.signum() < 0) throw new IllegalArgumentException("negative");
+    }
+}
+
+// Pre-records: copy mutable inputs yourself
+this.tags = List.copyOf(tags);`,
+        },
+        {
+          type: "text",
+          content:
+            "Records are only **shallowly** immutable — a `List` field can still change unless you copy it.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A printed price tag — you can read it, not edit it. To change the price you print a new tag.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Why immutable objects are thread-safe, safe as map keys, and easy to reason about.",
+        },
+      ],
+    },
+    {
+      id: "java-deadlock",
+      category: "Java",
+      question: "What is a deadlock? How do you prevent it and find it in production?",
+      tags: ["Java", "Concurrency"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Two threads each hold a lock the other needs, so both wait forever. Prevent it by ==always taking locks in the same order==, holding them briefly, or using `tryLock` with a timeout. Detect it with a thread dump (`jstack <pid>`), which reports \"Found one Java-level deadlock\".",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `void transfer(Account from, Account to, long amount) {
+    // one global order: lower id is always locked first
+    Account first  = from.id() < to.id() ? from : to;
+    Account second = first == from ? to : from;
+
+    synchronized (first) {
+        synchronized (second) {
+            from.debit(amount);
+            to.credit(amount);
+        }
+    }
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Two carts meet nose-to-nose in a narrow aisle and neither backs up. Fix: make the aisle one-way — everyone enters from the same end.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A concrete prevention rule (lock ordering) and a real detection tool (`jstack`), not just the definition.",
+        },
+      ],
+    },
+    {
+      id: "spring-transactional-pitfalls",
+      category: "Java",
+      question: "How does Spring's `@Transactional` work, and when does it silently not roll back?",
+      tags: ["Java", "Spring"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Spring wraps your bean in a ==proxy==. The proxy starts the transaction before the method and commits or rolls back after it. Common traps:",
+        },
+        {
+          type: "list",
+          items: [
+            "**Self-invocation** — calling a `@Transactional` method from the same class skips the proxy, so there is no transaction.",
+            "**`private` / `final` methods** — the proxy cannot intercept them.",
+            "**Checked exceptions** do not roll back by default; only `RuntimeException` and `Error` do.",
+          ],
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `@Service
+class OrderService {
+
+    @Transactional(rollbackFor = Exception.class)
+    public void placeOrder(Order order) throws StockException {
+        orderRepo.save(order);
+        inventoryRepo.reserve(order);   // may throw checked StockException -> rolls back
+    }
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A sale only counts if it goes through the register. Adding it up on a calculator beside the register never reaches the books.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Propagation (`REQUIRED` vs `REQUIRES_NEW`), keeping transactions short, and no remote calls inside one.",
+        },
+      ],
+    },
+    {
+      id: "java-virtual-threads",
+      category: "Java",
+      question: "What are virtual threads (Java 21) and what problem do they solve?",
+      tags: ["Java", "Java 21"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A **virtual thread** is a lightweight thread managed by the JVM, not the OS. When it blocks on I/O (database, HTTP), the JVM parks it and reuses the OS thread — so you can run ==millions of blocking tasks== with plain, readable code instead of reactive callbacks.",
+        },
+        {
+          type: "code",
+          language: "java",
+          content: `try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    for (String sku : skus) {
+        executor.submit(() -> inventoryClient.fetch(sku));  // blocking is fine
+    }
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "Good for I/O-bound work, not CPU-bound. Don't pool them. On Java 21, a long `synchronized` block around a blocking call can pin the OS thread — prefer `ReentrantLock`.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** One waiter per table would need thousands of waiters. Virtual threads let a few waiters serve every table the moment it is ready to order.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Know they help throughput on blocking I/O, not raw speed, and when they don't help.",
+        },
+      ],
+    },
+
     // ── Angular ───────────────────────────────────────────────────────────
     {
       id: "what-is-angular",
@@ -784,6 +1624,419 @@ export class UserService {
           variant: "info",
           content:
             "**Interviewer expectation:** Understand that lazy loading helps improve initial load time, bundle size, and application performance.",
+        },
+      ],
+    },
+    {
+      id: "angular-onpush-change-detection",
+      category: "Angular",
+      question: "How does Angular change detection work, and why use `OnPush`?",
+      tags: ["Angular", "Performance"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "By default Angular checks ==every component== after each event, timer or HTTP response (zone.js triggers it). With `OnPush`, a component is checked only when an `@Input` reference changes, an event fires inside it, an `async` pipe emits, or a signal it reads changes.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `@Component({
+  selector: 'app-order-list',
+  templateUrl: './order-list.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class OrderListComponent {
+  @Input() orders: Order[] = [];   // replace the array, never orders.push(x)
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "Gotcha: with `OnPush`, mutating an input is not noticed — always pass a **new reference**.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A manager who walks to an aisle only when someone presses the help button, instead of checking every aisle every minute.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `OnPush` + immutable data + `async` pipe or signals — and why mutation breaks it.",
+        },
+      ],
+    },
+    {
+      id: "angular-signals-vs-rxjs",
+      category: "Angular",
+      question: "Signals vs RxJS — when do you use which?",
+      tags: ["Angular", "Signals"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "**Signals** hold ==current state== and update the view with fine-grained change detection. **RxJS** models ==events over time== — HTTP, websockets, typing, retries. Use signals for UI state and derived values, RxJS for async streams, and bridge them with `toSignal` / `toObservable`.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `count = signal(0);
+double = computed(() => this.count() * 2);
+
+increment() { this.count.update(c => c + 1); }
+
+// Observable -> Signal for the template
+users = toSignal(this.http.get<User[]>('/api/users'), { initialValue: [] });`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A signal is the price on the shelf label — it always has a value right now. An Observable is the scanner beeping as items arrive over time.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Not \"signals replace RxJS\" — each has a job, and you know how to convert between them.",
+        },
+      ],
+    },
+    {
+      id: "rxjs-switchmap-mergemap-exhaustmap",
+      category: "Angular",
+      question: "`switchMap` vs `mergeMap` vs `concatMap` vs `exhaustMap` — when do you use each?",
+      tags: ["Angular", "RxJS"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "table",
+          headers: ["Operator", "Behaviour", "Real use"],
+          rows: [
+            ["`switchMap`", "Cancels the previous inner request, keeps the latest", "Type-ahead search, route param change"],
+            ["`mergeMap`", "Runs all in parallel", "Independent calls, e.g. uploading many files"],
+            ["`concatMap`", "One after another, in order", "Saves where order matters"],
+            ["`exhaustMap`", "Ignores new triggers while one is running", "Submit / Pay button (stops double-submit)"],
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `this.search.valueChanges.pipe(
+  debounceTime(300),
+  distinctUntilChanged(),
+  switchMap(q => this.api.search(q))   // old request cancelled on each new query
+).subscribe(results => this.results = results);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** At self-checkout, tapping \"Pay\" twice — `exhaustMap` ignores the second tap. Changing your search mid-typing — `switchMap` throws the old one away.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Pick the operator from a real scenario, not by memorising definitions.",
+        },
+      ],
+    },
+    {
+      id: "angular-unsubscribe-memory-leaks",
+      category: "Angular",
+      question: "How do you prevent memory leaks from RxJS subscriptions in Angular?",
+      tags: ["Angular", "RxJS"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A subscription to a long-lived stream (`interval`, websocket, store, `fromEvent`) keeps working after the component is destroyed. In order of preference: the ==`async` pipe== (auto-unsubscribes), then `takeUntilDestroyed()`, then manual `unsubscribe()` in `ngOnDestroy`. HTTP calls complete on their own and need no cleanup.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Best: no subscribe() at all
+orders$ = this.store.select(selectOrders);
+// template:  @for (o of orders$ | async; track o.id) { ... }
+
+// Otherwise: tie it to the component's lifetime
+constructor() {
+  interval(5000)
+    .pipe(takeUntilDestroyed())
+    .subscribe(() => this.refresh());
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Cancelling a newspaper subscription when you move house — otherwise deliveries and the bill keep arriving at an empty home.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `async` pipe first, which streams need cleanup, and that HTTP does not.",
+        },
+      ],
+    },
+    {
+      id: "angular-http-interceptors",
+      category: "Angular",
+      question: "How do you add an auth token and global error handling to every HTTP call?",
+      tags: ["Angular", "HTTP"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Use an ==HTTP interceptor== — a function between your code and the server, so the logic is written once instead of in every service.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = inject(AuthService).token();
+  const router = inject(Router);
+
+  const authReq = token
+    ? req.clone({ setHeaders: { Authorization: 'Bearer ' + token } })
+    : req;
+
+  return next(authReq).pipe(
+    catchError(err => {
+      if (err.status === 401) router.navigate(['/login']);
+      return throwError(() => err);
+    })
+  );
+};
+
+// app.config.ts
+provideHttpClient(withInterceptors([authInterceptor]))`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A security checkpoint at the store entrance — every shopper is checked once at the door, not at every aisle.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Requests are immutable so you `clone()`; know the interceptor order, skipping public URLs, and a refresh-token flow.",
+        },
+      ],
+    },
+    {
+      id: "angular-route-guards",
+      category: "Angular",
+      question: "How do you protect routes in Angular? What are guards and resolvers?",
+      tags: ["Angular", "Routing"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A ==guard== decides whether navigation is allowed (`canActivate`, `canMatch`, `canDeactivate`). A **resolver** fetches data before the route opens. Guards are for UX only — the real authorisation check must stay on the server.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `export const authGuard: CanActivateFn = (route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  return auth.isLoggedIn()
+    ? true
+    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+};
+
+{ path: 'admin', canMatch: [authGuard], loadComponent: () => import('./admin') }`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A \"Staff only\" sign on the back-room door stops customers, but the real lock is on the server.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Functional guards, returning a `UrlTree`, `canMatch` so the lazy bundle never downloads — and that the server still checks permissions.",
+        },
+      ],
+    },
+    {
+      id: "angular-standalone-vs-ngmodule",
+      category: "Angular",
+      question: "What are standalone components, and why is Angular moving away from `NgModule`?",
+      tags: ["Angular", "Architecture"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A standalone component lists its own dependencies in `imports` — no `NgModule` needed. Less boilerplate, simpler lazy loading, better tree-shaking. ==Standalone is the default== since Angular 19.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `@Component({
+  selector: 'app-cart',
+  imports: [CurrencyPipe, RouterLink, CartItemComponent],
+  templateUrl: './cart.component.html',
+})
+export class CartComponent {}
+
+// main.ts — no AppModule
+bootstrapApplication(AppComponent, appConfig);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A meal kit with everything inside the box — you don't need the whole pantry (module) around it.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** How you migrate an NgModule app step by step, and the `provideRouter` / `provideHttpClient` style of setup.",
+        },
+      ],
+    },
+    {
+      id: "angular-reactive-forms-validator",
+      category: "Angular",
+      question: "Reactive vs template-driven forms — and how do you write a custom validator?",
+      tags: ["Angular", "Forms"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "**Reactive forms** are defined in TypeScript — explicit, testable, best for complex or dynamic forms. **Template-driven** forms rely on directives in HTML — fine for small ones. For anything serious, choose ==reactive==.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `form = this.fb.nonNullable.group({
+  email: ['', [Validators.required, Validators.email]],
+  quantity: [1, [Validators.required, Validators.min(1), maxStock(50)]],
+});
+
+export function maxStock(max: number): ValidatorFn {
+  return (c: AbstractControl): ValidationErrors | null =>
+    c.value > max ? { maxStock: { max, actual: c.value } } : null;
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Reactive is a store checklist you control step by step; template-driven is notes scribbled on the shelf.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Typed forms, `FormArray`, cross-field and async validators.",
+        },
+      ],
+    },
+    {
+      id: "angular-ngrx-vs-service-signals",
+      category: "Angular",
+      question: "When would you use NgRx instead of a simple service with signals?",
+      tags: ["Angular", "State"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Start simple: a service holding a `signal` is enough for state shared by a few components. Reach for ==NgRx== when many features share the same state, you need predictable updates (actions → reducers), time-travel debugging, or side effects in one place (Effects).",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Simple: a signal-based service
+@Injectable({ providedIn: 'root' })
+export class CartStore {
+  private _items = signal<Item[]>([]);
+  readonly items = this._items.asReadonly();
+  readonly total = computed(() => this._items().reduce((s, i) => s + i.price, 0));
+
+  add(item: Item) { this._items.update(list => [...list, item]); }
+}
+
+// NgRx: everything goes through actions
+this.store.dispatch(CartActions.add({ item }));
+total$ = this.store.select(selectCartTotal);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A sticky note on the fridge vs a full inventory system — don't buy the system just to remember the milk.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Decide by team size and complexity; mention NgRx SignalStore as the middle ground.",
+        },
+      ],
+    },
+    {
+      id: "angular-unit-testing-component",
+      category: "Angular",
+      question: "How do you unit test a component that calls an HTTP service?",
+      tags: ["Angular", "Testing"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Create the component with `TestBed` and ==replace the real service== with a fake — no real network calls. Test behaviour: given this response, what does the user see? To test the service itself, use `provideHttpClientTesting()` and `HttpTestingController`.",
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `it('shows orders from the API', () => {
+  const api = jasmine.createSpyObj('OrderApi', ['getOrders']);
+  api.getOrders.and.returnValue(of([{ id: 1, status: 'Packed' }]));
+
+  TestBed.configureTestingModule({
+    imports: [OrderListComponent],
+    providers: [{ provide: OrderApi, useValue: api }],
+  });
+
+  const fixture = TestBed.createComponent(OrderListComponent);
+  fixture.detectChanges();
+
+  expect(fixture.nativeElement.textContent).toContain('Packed');
+});`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Staff training uses pretend goods at a practice register — not real stock.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `TestBed`, spies or fakes for dependencies, `fakeAsync` for timers, and testing behaviour over implementation.",
         },
       ],
     },

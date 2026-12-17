@@ -37,6 +37,12 @@ type CustomBlock = { id: string; anchorKey: string; html: string };
 type PageEdits = { blocks: Record<string, SavedBlock>; customBlocks: CustomBlock[] };
 
 const EMPTY_EDITS: PageEdits = { blocks: {}, customBlocks: [] };
+// Two edits saved by page position, before question cards had their own keys.
+// Each is pointed at the card it was made in.
+const OLD_KEYS: Record<string, string> = {
+  "page:playwright-fixtures:0": "page:23",
+  "page:cert-aif-c01-notes:0": "page:231",
+};
 // Deliberately excludes "pre": the only <pre> elements on this site are
 // syntax-highlighted code blocks, and making them contentEditable/spellcheck
 // turns on the browser's native spellchecker inside them, which paints
@@ -226,14 +232,24 @@ export function SiteEditor() {
       const surfaceName = surface.dataset.siteEditSurface ?? `dialog-${surfaceIndex}`;
       const blocks = Array.from(surface.querySelectorAll(EDITABLE_SELECTOR)).filter(isEditableBlock);
 
+      // Cards change with the theme, tab and search, so their edits follow the
+      // question (data-edit-scope), not the position on the page.
+      const scopeCounts = new Map<string, number>();
+
       blocks.forEach((block, blockIndex) => {
         const customId = block.dataset.siteEditorCustomId;
-        const key = customId ? `custom:${customId}` : `${surfaceName}:${blockIndex}`;
+        const scope = block.closest<HTMLElement>("[data-edit-scope]")?.dataset.editScope;
+        let key = customId ? `custom:${customId}` : `${surfaceName}:${blockIndex}`;
+        if (scope && !customId) {
+          const indexInCard = scopeCounts.get(scope) ?? 0;
+          scopeCounts.set(scope, indexInCard + 1);
+          key = `${surfaceName}:${scope}:${indexInCard}`;
+        }
         block.dataset.siteEditorKey = key;
         block.contentEditable = editing ? "true" : "false";
         block.spellcheck = editing;
         block.classList.toggle("site-editor-block", editing);
-        const savedBlock = edits.blocks[key];
+        const savedBlock = edits.blocks[key] ?? edits.blocks[OLD_KEYS[key]];
         const comparableBlock = block.cloneNode(true) as HTMLElement;
         comparableBlock.querySelectorAll("[data-site-editor-remove-control]").forEach((control) => control.remove());
         if (savedBlock && comparableBlock.innerHTML !== savedBlock.html) {
