@@ -9,19 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RajaKitchenMenuRouteImport } from './routes/raja-kitchen-menu'
-import { Route as IndianCuisineRouteImport } from './routes/indian-cuisine'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as IndianCuisineRouteImport } from './routes/indian-cuisine'
+import { Route as RajaKitchenMenuRouteImport } from './routes/raja-kitchen-menu'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RajaKitchenMenuRoute = RajaKitchenMenuRouteImport.update({
-  id: '/raja-kitchen-menu',
-  path: '/raja-kitchen-menu',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndianCuisineRoute = IndianCuisineRouteImport.update({
@@ -29,9 +24,14 @@ const IndianCuisineRoute = IndianCuisineRouteImport.update({
   path: '/indian-cuisine',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const RajaKitchenMenuRoute = RajaKitchenMenuRouteImport.update({
+  id: '/raja-kitchen-menu',
+  path: '/raja-kitchen-menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -60,11 +60,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/indian-cuisine' | '/raja-kitchen-menu' | '/sitemap.xml'
   id:
-    | '__root__'
-    | '/'
-    | '/indian-cuisine'
-    | '/raja-kitchen-menu'
-    | '/sitemap.xml'
+    '__root__' | '/' | '/indian-cuisine' | '/raja-kitchen-menu' | '/sitemap.xml'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,18 +72,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/raja-kitchen-menu': {
-      id: '/raja-kitchen-menu'
-      path: '/raja-kitchen-menu'
-      fullPath: '/raja-kitchen-menu'
-      preLoaderRoute: typeof RajaKitchenMenuRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/indian-cuisine': {
@@ -97,11 +86,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndianCuisineRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/raja-kitchen-menu': {
+      id: '/raja-kitchen-menu'
+      path: '/raja-kitchen-menu'
+      fullPath: '/raja-kitchen-menu'
+      preLoaderRoute: typeof RajaKitchenMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

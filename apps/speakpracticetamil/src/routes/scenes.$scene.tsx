@@ -24,7 +24,7 @@ export const Route = createFileRoute("/scenes/$scene")({
     <AppShell><div className="p-10 text-center text-muted-foreground">Scene not found.</div></AppShell>
   ),
   errorComponent: ({ error }) => (
-    <AppShell><div className="p-10 text-center text-muted-foreground">{error.message}</div></AppShell>
+    <AppShell><div className="p-10 text-center text-muted-foreground">{(error as Error).message}</div></AppShell>
   ),
 });
 

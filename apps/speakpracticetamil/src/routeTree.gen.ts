@@ -9,63 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SpeakRouteImport } from './routes/speak'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ShortsRouteImport } from './routes/shorts'
-import { Route as ShadowingRouteImport } from './routes/shadowing'
-import { Route as ScenesRouteImport } from './routes/scenes'
-import { Route as ProgressRouteImport } from './routes/progress'
-import { Route as MarathonRouteImport } from './routes/marathon'
-import { Route as EchoRouteImport } from './routes/echo'
-import { Route as DailyRouteImport } from './routes/daily'
-import { Route as AiRoomRouteImport } from './routes/ai-room'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiRoomRouteImport } from './routes/ai-room'
+import { Route as DailyRouteImport } from './routes/daily'
+import { Route as EchoRouteImport } from './routes/echo'
+import { Route as MarathonRouteImport } from './routes/marathon'
+import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as ScenesRouteImport } from './routes/scenes'
+import { Route as ShadowingRouteImport } from './routes/shadowing'
+import { Route as ShortsRouteImport } from './routes/shorts'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SpeakRouteImport } from './routes/speak'
 import { Route as ScenesIndexRouteImport } from './routes/scenes.index'
 import { Route as ScenesSceneRouteImport } from './routes/scenes.$scene'
 
-const SpeakRoute = SpeakRouteImport.update({
-  id: '/speak',
-  path: '/speak',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShortsRoute = ShortsRouteImport.update({
-  id: '/shorts',
-  path: '/shorts',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShadowingRoute = ShadowingRouteImport.update({
-  id: '/shadowing',
-  path: '/shadowing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScenesRoute = ScenesRouteImport.update({
-  id: '/scenes',
-  path: '/scenes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProgressRoute = ProgressRouteImport.update({
-  id: '/progress',
-  path: '/progress',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MarathonRoute = MarathonRouteImport.update({
-  id: '/marathon',
-  path: '/marathon',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EchoRoute = EchoRouteImport.update({
-  id: '/echo',
-  path: '/echo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DailyRoute = DailyRouteImport.update({
-  id: '/daily',
-  path: '/daily',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiRoomRoute = AiRoomRouteImport.update({
@@ -73,9 +33,49 @@ const AiRoomRoute = AiRoomRouteImport.update({
   path: '/ai-room',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DailyRoute = DailyRouteImport.update({
+  id: '/daily',
+  path: '/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EchoRoute = EchoRouteImport.update({
+  id: '/echo',
+  path: '/echo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarathonRoute = MarathonRouteImport.update({
+  id: '/marathon',
+  path: '/marathon',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressRoute = ProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScenesRoute = ScenesRouteImport.update({
+  id: '/scenes',
+  path: '/scenes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShadowingRoute = ShadowingRouteImport.update({
+  id: '/shadowing',
+  path: '/shadowing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShortsRoute = ShortsRouteImport.update({
+  id: '/shorts',
+  path: '/shorts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SpeakRoute = SpeakRouteImport.update({
+  id: '/speak',
+  path: '/speak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScenesIndexRoute = ScenesIndexRouteImport.update({
@@ -197,67 +197,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/speak': {
-      id: '/speak'
-      path: '/speak'
-      fullPath: '/speak'
-      preLoaderRoute: typeof SpeakRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shorts': {
-      id: '/shorts'
-      path: '/shorts'
-      fullPath: '/shorts'
-      preLoaderRoute: typeof ShortsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/shadowing': {
-      id: '/shadowing'
-      path: '/shadowing'
-      fullPath: '/shadowing'
-      preLoaderRoute: typeof ShadowingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/scenes': {
-      id: '/scenes'
-      path: '/scenes'
-      fullPath: '/scenes'
-      preLoaderRoute: typeof ScenesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/progress': {
-      id: '/progress'
-      path: '/progress'
-      fullPath: '/progress'
-      preLoaderRoute: typeof ProgressRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/marathon': {
-      id: '/marathon'
-      path: '/marathon'
-      fullPath: '/marathon'
-      preLoaderRoute: typeof MarathonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/echo': {
-      id: '/echo'
-      path: '/echo'
-      fullPath: '/echo'
-      preLoaderRoute: typeof EchoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/daily': {
-      id: '/daily'
-      path: '/daily'
-      fullPath: '/daily'
-      preLoaderRoute: typeof DailyRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai-room': {
@@ -267,11 +211,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/daily': {
+      id: '/daily'
+      path: '/daily'
+      fullPath: '/daily'
+      preLoaderRoute: typeof DailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/echo': {
+      id: '/echo'
+      path: '/echo'
+      fullPath: '/echo'
+      preLoaderRoute: typeof EchoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marathon': {
+      id: '/marathon'
+      path: '/marathon'
+      fullPath: '/marathon'
+      preLoaderRoute: typeof MarathonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progress': {
+      id: '/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scenes': {
+      id: '/scenes'
+      path: '/scenes'
+      fullPath: '/scenes'
+      preLoaderRoute: typeof ScenesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shadowing': {
+      id: '/shadowing'
+      path: '/shadowing'
+      fullPath: '/shadowing'
+      preLoaderRoute: typeof ShadowingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shorts': {
+      id: '/shorts'
+      path: '/shorts'
+      fullPath: '/shorts'
+      preLoaderRoute: typeof ShortsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/speak': {
+      id: '/speak'
+      path: '/speak'
+      fullPath: '/speak'
+      preLoaderRoute: typeof SpeakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scenes/': {

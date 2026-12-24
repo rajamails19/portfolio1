@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
@@ -24,13 +25,13 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <div style={{minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', padding:'0 16px'}}>
       <div style={{textAlign:'center', maxWidth:400}}>
         <h1 style={{fontSize:24, fontFamily:'Playfair Display, serif'}}>Something went wrong</h1>
-        <p style={{marginTop:8, color:'#6B6860'}}>{error.message}</p>
+        <p style={{marginTop:8, color:'#6B6860'}}>{(error as Error).message}</p>
         <button onClick={() => { router.invalidate(); reset(); }} style={{marginTop:24, background:'#2C2C2A', color:'white', padding:'12px 28px', borderRadius:50, border:'none', cursor:'pointer'}}>Try again</button>
       </div>
     </div>

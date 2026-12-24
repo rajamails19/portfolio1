@@ -9,66 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TopicsRouteImport } from './routes/topics'
-import { Route as TipsRouteImport } from './routes/tips'
-import { Route as TimesTablesRouteImport } from './routes/times-tables'
-import { Route as QuizRouteImport } from './routes/quiz'
-import { Route as PuzzlesRouteImport } from './routes/puzzles'
-import { Route as GradesRouteImport } from './routes/grades'
-import { Route as GamesRouteImport } from './routes/games'
-import { Route as FormulasRouteImport } from './routes/formulas'
-import { Route as EasyTricksRouteImport } from './routes/easy-tricks'
-import { Route as DictionaryRouteImport } from './routes/dictionary'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TopicsIndexRouteImport } from './routes/topics.index'
+import { Route as DictionaryRouteImport } from './routes/dictionary'
+import { Route as EasyTricksRouteImport } from './routes/easy-tricks'
+import { Route as FormulasRouteImport } from './routes/formulas'
+import { Route as GamesRouteImport } from './routes/games'
+import { Route as GradesRouteImport } from './routes/grades'
+import { Route as PuzzlesRouteImport } from './routes/puzzles'
+import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as TimesTablesRouteImport } from './routes/times-tables'
+import { Route as TipsRouteImport } from './routes/tips'
+import { Route as TopicsRouteImport } from './routes/topics'
 import { Route as GradesIndexRouteImport } from './routes/grades.index'
-import { Route as TopicsTopicRouteImport } from './routes/topics.$topic'
-import { Route as TestsTestRouteImport } from './routes/tests.$test'
 import { Route as GradesGradeRouteImport } from './routes/grades.$grade'
+import { Route as TestsTestRouteImport } from './routes/tests.$test'
+import { Route as TopicsIndexRouteImport } from './routes/topics.index'
+import { Route as TopicsTopicRouteImport } from './routes/topics.$topic'
 
-const TopicsRoute = TopicsRouteImport.update({
-  id: '/topics',
-  path: '/topics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TipsRoute = TipsRouteImport.update({
-  id: '/tips',
-  path: '/tips',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TimesTablesRoute = TimesTablesRouteImport.update({
-  id: '/times-tables',
-  path: '/times-tables',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuizRoute = QuizRouteImport.update({
-  id: '/quiz',
-  path: '/quiz',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PuzzlesRoute = PuzzlesRouteImport.update({
-  id: '/puzzles',
-  path: '/puzzles',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GradesRoute = GradesRouteImport.update({
-  id: '/grades',
-  path: '/grades',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesRoute = GamesRouteImport.update({
-  id: '/games',
-  path: '/games',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FormulasRoute = FormulasRouteImport.update({
-  id: '/formulas',
-  path: '/formulas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EasyTricksRoute = EasyTricksRouteImport.update({
-  id: '/easy-tricks',
-  path: '/easy-tricks',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DictionaryRoute = DictionaryRouteImport.update({
@@ -76,9 +36,64 @@ const DictionaryRoute = DictionaryRouteImport.update({
   path: '/dictionary',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const EasyTricksRoute = EasyTricksRouteImport.update({
+  id: '/easy-tricks',
+  path: '/easy-tricks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FormulasRoute = FormulasRouteImport.update({
+  id: '/formulas',
+  path: '/formulas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesRoute = GamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GradesRoute = GradesRouteImport.update({
+  id: '/grades',
+  path: '/grades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PuzzlesRoute = PuzzlesRouteImport.update({
+  id: '/puzzles',
+  path: '/puzzles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimesTablesRoute = TimesTablesRouteImport.update({
+  id: '/times-tables',
+  path: '/times-tables',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TipsRoute = TipsRouteImport.update({
+  id: '/tips',
+  path: '/tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsRoute = TopicsRouteImport.update({
+  id: '/topics',
+  path: '/topics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GradesIndexRoute = GradesIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => GradesRoute,
+} as any)
+const GradesGradeRoute = GradesGradeRouteImport.update({
+  id: '/$grade',
+  path: '/$grade',
+  getParentRoute: () => GradesRoute,
+} as any)
+const TestsTestRoute = TestsTestRouteImport.update({
+  id: '/tests/$test',
+  path: '/tests/$test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TopicsIndexRoute = TopicsIndexRouteImport.update({
@@ -86,25 +101,10 @@ const TopicsIndexRoute = TopicsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TopicsRoute,
 } as any)
-const GradesIndexRoute = GradesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GradesRoute,
-} as any)
 const TopicsTopicRoute = TopicsTopicRouteImport.update({
   id: '/$topic',
   path: '/$topic',
   getParentRoute: () => TopicsRoute,
-} as any)
-const TestsTestRoute = TestsTestRouteImport.update({
-  id: '/tests/$test',
-  path: '/tests/$test',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GradesGradeRoute = GradesGradeRouteImport.update({
-  id: '/$grade',
-  path: '/$grade',
-  getParentRoute: () => GradesRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -232,67 +232,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/topics': {
-      id: '/topics'
-      path: '/topics'
-      fullPath: '/topics'
-      preLoaderRoute: typeof TopicsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tips': {
-      id: '/tips'
-      path: '/tips'
-      fullPath: '/tips'
-      preLoaderRoute: typeof TipsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/times-tables': {
-      id: '/times-tables'
-      path: '/times-tables'
-      fullPath: '/times-tables'
-      preLoaderRoute: typeof TimesTablesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/quiz': {
-      id: '/quiz'
-      path: '/quiz'
-      fullPath: '/quiz'
-      preLoaderRoute: typeof QuizRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/puzzles': {
-      id: '/puzzles'
-      path: '/puzzles'
-      fullPath: '/puzzles'
-      preLoaderRoute: typeof PuzzlesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grades': {
-      id: '/grades'
-      path: '/grades'
-      fullPath: '/grades'
-      preLoaderRoute: typeof GradesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games': {
-      id: '/games'
-      path: '/games'
-      fullPath: '/games'
-      preLoaderRoute: typeof GamesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/formulas': {
-      id: '/formulas'
-      path: '/formulas'
-      fullPath: '/formulas'
-      preLoaderRoute: typeof FormulasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/easy-tricks': {
-      id: '/easy-tricks'
-      path: '/easy-tricks'
-      fullPath: '/easy-tricks'
-      preLoaderRoute: typeof EasyTricksRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dictionary': {
@@ -302,11 +246,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DictionaryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/easy-tricks': {
+      id: '/easy-tricks'
+      path: '/easy-tricks'
+      fullPath: '/easy-tricks'
+      preLoaderRoute: typeof EasyTricksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/formulas': {
+      id: '/formulas'
+      path: '/formulas'
+      fullPath: '/formulas'
+      preLoaderRoute: typeof FormulasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games': {
+      id: '/games'
+      path: '/games'
+      fullPath: '/games'
+      preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grades': {
+      id: '/grades'
+      path: '/grades'
+      fullPath: '/grades'
+      preLoaderRoute: typeof GradesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/puzzles': {
+      id: '/puzzles'
+      path: '/puzzles'
+      fullPath: '/puzzles'
+      preLoaderRoute: typeof PuzzlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/times-tables': {
+      id: '/times-tables'
+      path: '/times-tables'
+      fullPath: '/times-tables'
+      preLoaderRoute: typeof TimesTablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tips': {
+      id: '/tips'
+      path: '/tips'
+      fullPath: '/tips'
+      preLoaderRoute: typeof TipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics': {
+      id: '/topics'
+      path: '/topics'
+      fullPath: '/topics'
+      preLoaderRoute: typeof TopicsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grades/': {
+      id: '/grades/'
       path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      fullPath: '/grades/'
+      preLoaderRoute: typeof GradesIndexRouteImport
+      parentRoute: typeof GradesRoute
+    }
+    '/grades/$grade': {
+      id: '/grades/$grade'
+      path: '/$grade'
+      fullPath: '/grades/$grade'
+      preLoaderRoute: typeof GradesGradeRouteImport
+      parentRoute: typeof GradesRoute
+    }
+    '/tests/$test': {
+      id: '/tests/$test'
+      path: '/tests/$test'
+      fullPath: '/tests/$test'
+      preLoaderRoute: typeof TestsTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/topics/': {
@@ -316,33 +337,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TopicsIndexRouteImport
       parentRoute: typeof TopicsRoute
     }
-    '/grades/': {
-      id: '/grades/'
-      path: '/'
-      fullPath: '/grades/'
-      preLoaderRoute: typeof GradesIndexRouteImport
-      parentRoute: typeof GradesRoute
-    }
     '/topics/$topic': {
       id: '/topics/$topic'
       path: '/$topic'
       fullPath: '/topics/$topic'
       preLoaderRoute: typeof TopicsTopicRouteImport
       parentRoute: typeof TopicsRoute
-    }
-    '/tests/$test': {
-      id: '/tests/$test'
-      path: '/tests/$test'
-      fullPath: '/tests/$test'
-      preLoaderRoute: typeof TestsTestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grades/$grade': {
-      id: '/grades/$grade'
-      path: '/$grade'
-      fullPath: '/grades/$grade'
-      preLoaderRoute: typeof GradesGradeRouteImport
-      parentRoute: typeof GradesRoute
     }
   }
 }

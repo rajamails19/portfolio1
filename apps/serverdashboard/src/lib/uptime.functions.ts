@@ -32,7 +32,7 @@ async function ping(url: string): Promise<UptimeResult> {
 }
 
 export const pingSites = createServerFn({ method: "POST" })
-  .inputValidator((data: { urls: string[] }) => {
+  .validator((data: { urls: string[] }) => {
     if (!data || !Array.isArray(data.urls)) throw new Error("urls required");
     return { urls: data.urls.slice(0, 64) };
   })
