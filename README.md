@@ -24,6 +24,22 @@ Local portal URL:
 http://localhost:8085/
 ```
 
+### Start local from any dashboard card
+
+Run the small laptop helper once in a second terminal:
+
+```bash
+npm run local-launcher
+```
+
+The `Start local` buttons on project cards call this helper through
+`localhost:8099`, start the selected repo when it exists on this laptop, and
+open its local URL. On Vercel, a phone, or another laptop without the helper,
+the button quietly stays unavailable.
+
+Tab assignments are synchronized through the root Supabase project without a
+sign-in. Browser storage remains as a fallback when Supabase is unavailable.
+
 Build the portal:
 
 ```bash

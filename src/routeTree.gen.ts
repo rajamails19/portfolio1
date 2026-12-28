@@ -15,6 +15,7 @@ import { Route as JustForMeRouteImport } from './routes/just-for-me'
 import { Route as MoneyReadyRouteImport } from './routes/money-ready'
 import { Route as ToBePublishedRouteImport } from './routes/to-be-published'
 import { Route as UsingRouteImport } from './routes/using'
+import { Route as TabTabIdRouteImport } from './routes/tab/$tabId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const UsingRoute = UsingRouteImport.update({
   path: '/using',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TabTabIdRoute = TabTabIdRouteImport.update({
+  id: '/tab/$tabId',
+  path: '/tab/$tabId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/money-ready': typeof MoneyReadyRoute
   '/to-be-published': typeof ToBePublishedRoute
   '/using': typeof UsingRoute
+  '/tab/$tabId': typeof TabTabIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/money-ready': typeof MoneyReadyRoute
   '/to-be-published': typeof ToBePublishedRoute
   '/using': typeof UsingRoute
+  '/tab/$tabId': typeof TabTabIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/money-ready': typeof MoneyReadyRoute
   '/to-be-published': typeof ToBePublishedRoute
   '/using': typeof UsingRoute
+  '/tab/$tabId': typeof TabTabIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/money-ready'
     | '/to-be-published'
     | '/using'
+    | '/tab/$tabId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/money-ready'
     | '/to-be-published'
     | '/using'
+    | '/tab/$tabId'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/money-ready'
     | '/to-be-published'
     | '/using'
+    | '/tab/$tabId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   MoneyReadyRoute: typeof MoneyReadyRoute
   ToBePublishedRoute: typeof ToBePublishedRoute
   UsingRoute: typeof UsingRoute
+  TabTabIdRoute: typeof TabTabIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UsingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tab/$tabId': {
+      id: '/tab/$tabId'
+      path: '/tab/$tabId'
+      fullPath: '/tab/$tabId'
+      preLoaderRoute: typeof TabTabIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   MoneyReadyRoute: MoneyReadyRoute,
   ToBePublishedRoute: ToBePublishedRoute,
   UsingRoute: UsingRoute,
+  TabTabIdRoute: TabTabIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

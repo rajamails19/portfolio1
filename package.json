@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bash scripts/check-port.sh 8085 && vite dev --port 8085",
+    "local-launcher": "node scripts/local-launcher.mjs",
     "dev:portal": "bash scripts/check-port.sh 8085 && vite dev --port 8085",
     "dev:jagsrajkitchen": "bash scripts/check-port.sh 8086 && npm --prefix apps/jagsrajkitchen run dev -- --port 8086",
     "dev:ailearnraja": "bash scripts/check-port.sh 8087 && npm --prefix apps/ailearnraja run dev -- --port 8087",

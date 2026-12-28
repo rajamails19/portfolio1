@@ -1,13 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import {
   ArrowRight,
+  Check,
+  ChevronDown,
   Infinity as InfinityIcon,
   Menu,
   Minus,
+  Play,
   Plus,
   X,
 } from "lucide-react";
+import { getSupabaseClient } from "@/lib/supabase";
 import aiAscendAcademyThumb from "@/assets/ai-ascend-academy-thumb.png";
 import aiLearnRajaThumb from "@/assets/ailearnraja-thumb.png";
 import abcNotesThumb from "@/assets/abc-notes-thumb.png";
@@ -465,9 +469,6 @@ const kidsProjectPreviews = [
   },
 ];
 
-const favoriteStorageKey = "portfolio-raja-just-for-me";
-const favoriteChangeEvent = "portfolio-raja-favorites-changed";
-const defaultFavoriteHrefs = justForMeProjects.map((project) => project.href);
 const allProjectPreviews = uniqueProjectsByHref([
   ...usingProjectPreviews,
   ...projectPreviews,
@@ -475,63 +476,360 @@ const allProjectPreviews = uniqueProjectsByHref([
   ...kidsProjectPreviews,
 ]);
 
-function readFavoriteHrefs() {
-  if (typeof window === "undefined") return defaultFavoriteHrefs;
+const tabsStorageKey = "portfolio-raja-tabs-v1";
+const tabChangeEvent = "portfolio-raja-tabs-changed";
+const allAppsTabId = "all-apps";
+const cloudTabStateId = "portfolio-raja-main";
 
-  try {
-    const saved = window.localStorage.getItem(favoriteStorageKey);
-    if (saved === null) return defaultFavoriteHrefs;
+type ProjectTab = {
+  id: string;
+  name: string;
+  protected?: boolean;
+};
 
-    const parsed: unknown = JSON.parse(saved);
-    return Array.isArray(parsed)
-      ? parsed.filter((href): href is string => typeof href === "string")
-      : defaultFavoriteHrefs;
-  } catch {
-    return defaultFavoriteHrefs;
-  }
+type ProjectTabState = {
+  tabs: ProjectTab[];
+  assignments: Record<string, string[]>;
+};
+
+const defaultTabs: ProjectTab[] = [
+  { id: allAppsTabId, name: "All-Apps", protected: true },
+  { id: "just-for-me", name: "Just for Me" },
+  { id: "to-be-published", name: "To-be-Published" },
+  { id: "money-ready", name: "Money-Ready" },
+  { id: "using", name: "Using" },
+];
+
+const allProjectHrefs = allProjectPreviews.map((project) => project.href);
+const defaultAssignments: Record<string, string[]> = {
+  [allAppsTabId]: allProjectHrefs,
+  "just-for-me": justForMeProjects.map((project) => project.href),
+  "to-be-published": toBePublishedProjects.map((project) => project.href),
+  "money-ready": moneyReadyProjects.map((project) => project.href),
+  using: uniqueUsingProjectPreviews.map((project) => project.href),
+};
+
+function cleanAssignments(assignments: unknown) {
+  if (!assignments || typeof assignments !== "object") return {};
+
+  const validHrefs = new Set(allProjectHrefs);
+  return Object.fromEntries(
+    Object.entries(assignments).map(([tabId, hrefs]) => [
+      tabId,
+      Array.isArray(hrefs)
+        ? [...new Set(hrefs.filter((href): href is string => validHrefs.has(href)))]
+        : [],
+    ]),
+  );
 }
 
-function useFavoriteProjects() {
-  const [favoriteHrefs, setFavoriteHrefs] =
-    useState<string[]>(defaultFavoriteHrefs);
+function parseProjectTabs(parsed: unknown): ProjectTabState {
+  const fallback = {
+    tabs: defaultTabs,
+    assignments: defaultAssignments,
+  };
+  if (!parsed || typeof parsed !== "object") return fallback;
+  const raw = parsed as { tabs?: unknown; assignments?: unknown };
+  const customTabs = Array.isArray(raw.tabs)
+    ? raw.tabs.filter(
+        (tab): tab is ProjectTab =>
+          Boolean(tab) &&
+          typeof tab === "object" &&
+          typeof (tab as ProjectTab).id === "string" &&
+          typeof (tab as ProjectTab).name === "string",
+      )
+    : [];
+  const tabs = [
+    defaultTabs[0],
+    ...defaultTabs.slice(1).map((tab) =>
+      customTabs.find((savedTab) => savedTab.id === tab.id) ?? tab,
+    ),
+    ...customTabs.filter(
+      (tab) => !defaultTabs.some((defaultTab) => defaultTab.id === tab.id),
+    ),
+  ];
+  const assignments = {
+    ...defaultAssignments,
+    ...cleanAssignments(raw.assignments),
+    [allAppsTabId]: allProjectHrefs,
+  };
+  return { tabs, assignments };
+}
+
+function readProjectTabs(): ProjectTabState {
+  if (typeof window === "undefined") {
+    return { tabs: defaultTabs, assignments: defaultAssignments };
+  }
+
+  try {
+    const saved = window.localStorage.getItem(tabsStorageKey);
+    if (saved !== null) return parseProjectTabs(JSON.parse(saved));
+
+    const legacyFavorites = window.localStorage.getItem(
+      "portfolio-raja-just-for-me",
+    );
+    if (legacyFavorites) {
+      const parsed = JSON.parse(legacyFavorites);
+      if (Array.isArray(parsed)) {
+        return parseProjectTabs({
+          tabs: defaultTabs,
+          assignments: {
+            ...defaultAssignments,
+            "just-for-me": parsed.filter((href): href is string =>
+              allProjectHrefs.includes(href),
+            ),
+          },
+        });
+      }
+    }
+  } catch {
+    // Fall back to the built-in lists when browser storage is unavailable.
+  }
+  return { tabs: defaultTabs, assignments: defaultAssignments };
+}
+
+function useProjectTabs() {
+  const [state, setState] = useState<ProjectTabState>(readProjectTabs);
 
   useEffect(() => {
-    const refreshFavorites = () => setFavoriteHrefs(readFavoriteHrefs());
-    refreshFavorites();
-    window.addEventListener("storage", refreshFavorites);
-    window.addEventListener(favoriteChangeEvent, refreshFavorites);
-
+    const refresh = () => setState(readProjectTabs());
+    window.addEventListener("storage", refresh);
+    window.addEventListener(tabChangeEvent, refresh);
     return () => {
-      window.removeEventListener("storage", refreshFavorites);
-      window.removeEventListener(favoriteChangeEvent, refreshFavorites);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener(tabChangeEvent, refresh);
     };
   }, []);
 
-  const saveFavorites = (nextFavorites: string[]) => {
-    window.localStorage.setItem(
-      favoriteStorageKey,
-      JSON.stringify(nextFavorites),
-    );
-    setFavoriteHrefs(nextFavorites);
-    window.dispatchEvent(new Event(favoriteChangeEvent));
+  useEffect(() => {
+    let cancelled = false;
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    const syncCloudState = async () => {
+      const { data, error } = await client
+        .from("portfolio_tab_state")
+        .select("state")
+        .eq("id", cloudTabStateId)
+        .maybeSingle();
+
+      if (cancelled || error) return;
+
+      if (data?.state) {
+        const cloudState = parseProjectTabs(data.state);
+        window.localStorage.setItem(tabsStorageKey, JSON.stringify(cloudState));
+        setState(cloudState);
+        window.dispatchEvent(new Event(tabChangeEvent));
+        return;
+      }
+
+      const localState = readProjectTabs();
+      await client.from("portfolio_tab_state").upsert({
+        id: cloudTabStateId,
+        state: localState,
+        updated_at: new Date().toISOString(),
+      });
+    };
+
+    void syncCloudState();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const save = (nextState: ProjectTabState) => {
+    const normalized = {
+      tabs: nextState.tabs,
+      assignments: {
+        ...nextState.assignments,
+        [allAppsTabId]: allProjectHrefs,
+      },
+    };
+    window.localStorage.setItem(tabsStorageKey, JSON.stringify(normalized));
+    setState(normalized);
+    window.dispatchEvent(new Event(tabChangeEvent));
+
+    const client = getSupabaseClient();
+    if (client) {
+      void client.from("portfolio_tab_state").upsert({
+        id: cloudTabStateId,
+        state: normalized,
+        updated_at: new Date().toISOString(),
+      });
+    }
   };
 
   return {
-    favoriteHrefs,
-    addFavorite: (href: string) => {
-      if (!favoriteHrefs.includes(href)) {
-        saveFavorites([...favoriteHrefs, href]);
-      }
+    ...state,
+    addToTab: (href: string, tabId: string) => {
+      if (tabId === allAppsTabId) return;
+      const current = state.assignments[tabId] ?? [];
+      if (current.includes(href)) return;
+      save({
+        ...state,
+        assignments: { ...state.assignments, [tabId]: [...current, href] },
+      });
     },
-    removeFavorite: (href: string) => {
-      saveFavorites(favoriteHrefs.filter((favorite) => favorite !== href));
+    removeFromTab: (href: string, tabId: string) => {
+      if (tabId === allAppsTabId) return;
+      save({
+        ...state,
+        assignments: {
+          ...state.assignments,
+          [tabId]: (state.assignments[tabId] ?? []).filter(
+            (savedHref) => savedHref !== href,
+          ),
+        },
+      });
+    },
+    createTab: (name: string) => {
+      const trimmedName = name.trim();
+      if (!trimmedName) return;
+      const idBase = trimmedName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "custom-tab";
+      let id = idBase;
+      let suffix = 2;
+      while (state.tabs.some((tab) => tab.id === id)) {
+        id = `${idBase}-${suffix}`;
+        suffix += 1;
+      }
+      save({
+        tabs: [...state.tabs, { id, name: trimmedName }],
+        assignments: { ...state.assignments, [id]: [] },
+      });
     },
   };
+}
+
+export function TabNavigation({
+  mobile = false,
+  light = false,
+}: {
+  mobile?: boolean;
+  light?: boolean;
+}) {
+  const { tabs, createTab } = useProjectTabs();
+
+  const addTab = () => {
+    const name = window.prompt("Name this new tab");
+    if (name) createTab(name);
+  };
+
+  return (
+    <div
+      className={
+        mobile
+          ? "flex flex-col gap-1 text-sm text-white"
+          : `flex items-center gap-5 text-sm ${light ? "text-muted-foreground" : "text-white"}`
+      }
+    >
+      {tabs.map((tab) => (
+        <a
+          key={tab.id}
+          href={`/tab/${tab.id}`}
+          className={
+            mobile
+              ? "rounded-lg px-3 py-2.5 transition-colors hover:bg-white/10"
+              : `whitespace-nowrap transition-colors ${light ? "hover:text-foreground" : "hover:text-white/70"}`
+          }
+        >
+          {tab.name}
+        </a>
+      ))}
+      <button
+        type="button"
+        onClick={addTab}
+        aria-label="Create a new tab"
+        title="Create a new tab"
+        className={
+          mobile
+            ? "flex items-center gap-2 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-white/10"
+            : `flex h-7 w-7 items-center justify-center rounded-md bg-[#FDAA3E] text-lg font-bold leading-none text-black transition hover:bg-[#f9a02b]`
+        }
+      >
+        <Plus className="h-4 w-4" />
+        {mobile && "New tab"}
+      </button>
+    </div>
+  );
 }
 
 function isLocalUrl(href: string) {
   return (
     href.startsWith("http://localhost") || href.startsWith("http://127.0.0.1")
+  );
+}
+
+export function LocalStartButton({
+  projectName,
+  dark = false,
+}: {
+  projectName: string;
+  dark?: boolean;
+}) {
+  const [state, setState] = useState<"idle" | "starting" | "unavailable">(
+    "idle",
+  );
+
+  const startLocal = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setState("starting");
+    const appTab = window.open("about:blank", "_blank");
+
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 1400);
+    try {
+      const response = await fetch(
+        `http://localhost:8099/start?project=${encodeURIComponent(projectName)}`,
+        { signal: controller.signal },
+      );
+      const result = (await response.json()) as {
+        ok?: boolean;
+        url?: string;
+      };
+      if (!response.ok || !result.ok || !result.url) throw new Error("Unavailable");
+      if (appTab) {
+        appTab.location.href = result.url;
+      } else {
+        window.location.href = result.url;
+      }
+      setState("idle");
+    } catch {
+      // No localhost helper means this is probably a phone or another laptop.
+      // Leave the dashboard usable and do not show a noisy browser error.
+      appTab?.close();
+      setState("unavailable");
+      window.setTimeout(() => setState("idle"), 2200);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  };
+
+  const label =
+    state === "starting"
+      ? "Starting…"
+      : state === "unavailable"
+        ? "Laptop only"
+        : "Start local";
+
+  return (
+    <button
+      type="button"
+      onClick={startLocal}
+      title="Start this app on this laptop"
+      aria-label={`Start ${projectName} locally`}
+      className={`absolute bottom-2 right-2 z-20 inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[0.65rem] font-bold uppercase tracking-wide shadow-md transition hover:-translate-y-0.5 disabled:cursor-wait ${
+        dark
+          ? "bg-white/90 text-black hover:bg-white"
+          : "bg-[#FDAA3E] text-black hover:bg-[#f9a02b]"
+      }`}
+    >
+      <Play className="h-3 w-3 fill-current" />
+      {label}
+    </button>
   );
 }
 
@@ -562,7 +860,6 @@ function LandingPage() {
 
 function Hero() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const favorites = useFavoriteProjects();
   return (
     <section
       className="relative overflow-hidden pb-24 pt-0 lg:pb-28 lg:pt-8 xl:pt-12"
@@ -599,28 +896,8 @@ function Hero() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-7 text-sm text-white lg:flex">
-          <Link
-            to="/just-for-me"
-            className="transition-colors hover:text-white/70"
-          >
-            Just for Me
-          </Link>
-          <Link
-            to="/to-be-published"
-            className="transition-colors hover:text-white/70"
-          >
-            To-be-Published
-          </Link>
-          <Link
-            to="/money-ready"
-            className="transition-colors hover:text-white/70"
-          >
-            Money-Ready
-          </Link>
-          <Link to="/using" className="transition-colors hover:text-white/70">
-            Using
-          </Link>
+        <div className="hidden lg:block">
+          <TabNavigation />
         </div>
 
         {/* These links only vanished below sm before — nothing replaced them */}
@@ -640,35 +917,8 @@ function Hero() {
       </nav>
 
       {mobileNavOpen && (
-        <div className="relative z-20 mx-5 mb-2 flex flex-col gap-1 rounded-2xl border border-white/15 bg-black/40 p-2 text-sm text-white backdrop-blur-md lg:hidden">
-          <Link
-            to="/just-for-me"
-            onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg px-3 py-2.5 transition-colors hover:bg-white/10"
-          >
-            Just for Me
-          </Link>
-          <Link
-            to="/to-be-published"
-            onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg px-3 py-2.5 transition-colors hover:bg-white/10"
-          >
-            To-be-Published
-          </Link>
-          <Link
-            to="/money-ready"
-            onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg px-3 py-2.5 transition-colors hover:bg-white/10"
-          >
-            Money-Ready
-          </Link>
-          <Link
-            to="/using"
-            onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg px-3 py-2.5 transition-colors hover:bg-white/10"
-          >
-            Using
-          </Link>
+        <div className="relative z-20 mx-5 mb-2 rounded-2xl border border-white/15 bg-black/40 p-2 backdrop-blur-md lg:hidden">
+          <TabNavigation mobile />
         </div>
       )}
 
@@ -714,7 +964,6 @@ function Hero() {
             <ProjectPreview
               key={project.name}
               project={project}
-              favorites={favorites}
             />
           ))}
         </div>
@@ -724,7 +973,8 @@ function Hero() {
 }
 
 export function UsingProjects() {
-  const favorites = useFavoriteProjects();
+  const tabs = useProjectTabs();
+  const projects = projectsForTab("using", tabs);
 
   return (
     <section id="using" className="relative overflow-hidden bg-white py-24">
@@ -757,9 +1007,9 @@ export function UsingProjects() {
         </ScrollReveal>
 
         <div className="grid gap-5 md:grid-cols-6">
-          {uniqueUsingProjectPreviews.map((project, index) => (
+          {projects.map((project, index) => (
             <div key={project.name} className={getUsingGridClass(index)}>
-              <UsingProjectPreview project={project} favorites={favorites} />
+              <UsingProjectPreview project={project} tabId="using" />
             </div>
           ))}
         </div>
@@ -769,18 +1019,13 @@ export function UsingProjects() {
 }
 
 export function JustForMeProjects() {
-  const { favoriteHrefs } = useFavoriteProjects();
-  const favoriteProjects = favoriteHrefs
-    .map((href) => allProjectPreviews.find((project) => project.href === href))
-    .filter((project): project is ProjectTile => project !== undefined);
-
   return (
     <CuratedProjectShelf
       eyebrow="Just for Me"
       title="My quickest shortcuts"
-      description="Apps saved with + stay here until you remove them with −."
-      projects={favoriteProjects}
-      emptyMessage="Nothing saved yet. Tap + on any app card to keep it here for later."
+      description="Choose a destination tab with +, or remove an app from this tab with −."
+      tabId="just-for-me"
+      emptyMessage="Nothing is saved here yet. Tap + on any app card to add it."
     />
   );
 }
@@ -791,7 +1036,7 @@ export function ToBePublishedProjects() {
       eyebrow="To-be-Published"
       title="Next in line to go live"
       description="Projects being polished and prepared for their next published release."
-      projects={toBePublishedProjects}
+      tabId="to-be-published"
     />
   );
 }
@@ -802,7 +1047,7 @@ export function MoneyReadyProjects() {
       eyebrow="Money-Ready"
       title="Ready for the business stage"
       description="Projects positioned for monetization, customers, or a focused product launch."
-      projects={moneyReadyProjects}
+      tabId="money-ready"
     />
   );
 }
@@ -818,16 +1063,17 @@ function CuratedProjectShelf({
   eyebrow,
   title,
   description,
-  projects,
+  tabId,
   emptyMessage,
 }: {
   eyebrow: string;
   title: string;
   description: string;
-  projects: readonly ProjectTile[];
+  tabId: string;
   emptyMessage?: string;
 }) {
-  const favorites = useFavoriteProjects();
+  const tabs = useProjectTabs();
+  const projects = projectsForTab(tabId, tabs);
 
   return (
     <section className="relative overflow-hidden bg-white py-24">
@@ -864,7 +1110,7 @@ function CuratedProjectShelf({
               <UsingProjectPreview
                 key={project.name}
                 project={project}
-                favorites={favorites}
+                tabId={tabId}
               />
             ))}
           </div>
@@ -878,6 +1124,16 @@ function CuratedProjectShelf({
   );
 }
 
+function projectsForTab(
+  tabId: string,
+  state: Pick<ProjectTabState, "assignments">,
+) {
+  const hrefs = state.assignments[tabId] ?? [];
+  return hrefs
+    .map((href) => allProjectPreviews.find((project) => project.href === href))
+    .filter((project): project is ProjectTile => project !== undefined);
+}
+
 function getUsingGridClass(index: number) {
   if (index === 9) {
     return "md:col-span-2 md:col-start-3";
@@ -886,55 +1142,105 @@ function getUsingGridClass(index: number) {
   return "md:col-span-2";
 }
 
-type FavoriteControlsProps = ReturnType<typeof useFavoriteProjects>;
-
-function FavoriteControls({
+export function ProjectAssignmentControl({
   project,
-  favorites,
+  tabId,
 }: {
-  project: ProjectTile;
-  favorites: FavoriteControlsProps;
+  project: Pick<ProjectTile, "name" | "href">;
+  tabId?: string;
 }) {
-  const isFavorite = favorites.favoriteHrefs.includes(project.href);
+  const tabs = useProjectTabs();
+  const [open, setOpen] = useState(false);
+  const isInCurrentTab = Boolean(
+    tabId && tabs.assignments[tabId]?.includes(project.href),
+  );
+
+  const toggleMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen((value) => !value);
+  };
 
   return (
-    <div className="absolute right-2 top-2 z-10 flex gap-1 rounded-xl border border-black/10 bg-white/95 p-1 shadow-lg backdrop-blur-sm">
+    <div className="absolute right-2 top-2 z-30 flex items-start gap-1">
+      {tabId && tabId !== allAppsTabId && isInCurrentTab && (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            tabs.removeFromTab(project.href, tabId);
+          }}
+          aria-label={`Remove ${project.name} from this tab`}
+          title="Remove from this tab"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/10 bg-white/95 text-black/70 shadow-lg backdrop-blur-sm transition hover:bg-black/[0.07]"
+        >
+          <Minus className="h-4 w-4" strokeWidth={2.5} />
+        </button>
+      )}
       <button
         type="button"
-        onClick={() => favorites.removeFavorite(project.href)}
-        disabled={!isFavorite}
-        aria-label={`Remove ${project.name} from Just for Me`}
-        title="Remove from Just for Me"
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-black/70 transition hover:bg-black/[0.07] disabled:cursor-not-allowed disabled:opacity-30"
-      >
-        <Minus className="h-4 w-4" strokeWidth={2.5} />
-      </button>
-      <button
-        type="button"
-        onClick={() => favorites.addFavorite(project.href)}
-        disabled={isFavorite}
-        aria-label={`Add ${project.name} to Just for Me`}
-        title={isFavorite ? "Already in Just for Me" : "Add to Just for Me"}
-        className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDAA3E] text-black transition hover:bg-[#f9a02b] disabled:cursor-not-allowed disabled:bg-black/[0.07] disabled:text-black/35"
+        onClick={toggleMenu}
+        aria-label={`Add ${project.name} to a tab`}
+        aria-expanded={open}
+        title="Add to a tab"
+        className="flex h-9 items-center gap-1 rounded-lg border border-black/10 bg-[#FDAA3E] px-2.5 text-black shadow-lg transition hover:bg-[#f9a02b]"
       >
         <Plus className="h-4 w-4" strokeWidth={2.5} />
+        <ChevronDown className="h-3 w-3" />
       </button>
+
+      {open && (
+        <div className="absolute right-0 top-11 min-w-52 overflow-hidden rounded-xl border border-black/10 bg-white p-1.5 text-left shadow-2xl">
+          <p className="px-3 py-2 text-[0.65rem] font-bold uppercase tracking-widest text-black/45">
+            Add to a tab
+          </p>
+          {tabs.tabs.map((tab) => {
+            const isAssigned = tabs.assignments[tab.id]?.includes(project.href);
+            const isAllApps = tab.id === allAppsTabId;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                disabled={isAllApps}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  tabs.addToTab(project.href, tab.id);
+                  setOpen(false);
+                }}
+                className="flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm text-black/80 transition hover:bg-black/[0.06] disabled:cursor-default disabled:text-black/45"
+              >
+                <span>{tab.name}</span>
+                {isAllApps ? (
+                  <span className="text-[0.6rem] font-bold uppercase tracking-wide">
+                    Always on
+                  </span>
+                ) : isAssigned ? (
+                  <Check className="h-4 w-4 text-[#b66b00]" />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
 
 function UsingProjectPreview({
   project,
-  favorites,
+  tabId,
 }: {
   project: ProjectTile;
-  favorites: FavoriteControlsProps;
+  tabId?: string;
 }) {
   const localOnly = isLocalUrl(project.href);
 
   return (
     <div className="relative">
-      <FavoriteControls project={project} favorites={favorites} />
+      <ProjectAssignmentControl project={project} tabId={tabId} />
+      <LocalStartButton projectName={project.name} />
       <a
         href={project.href}
         target="_blank"
@@ -947,7 +1253,7 @@ function UsingProjectPreview({
           alt={project.alt}
           className="aspect-[16/9] w-full object-cover"
         />
-        <span className="flex items-center justify-between gap-3 border-t border-black/10 bg-white px-5 py-4 text-sm font-semibold text-foreground">
+        <span className="flex items-center justify-between gap-3 border-t border-black/10 bg-white px-5 py-4 pr-32 text-sm font-semibold text-foreground">
           <span>{project.name}</span>
           {localOnly ? (
             <span className="rounded-full bg-black/[0.06] px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">
@@ -964,10 +1270,8 @@ function UsingProjectPreview({
 
 function ProjectPreview({
   project,
-  favorites,
 }: {
   project: ProjectTile;
-  favorites: FavoriteControlsProps;
 }) {
   const localOnly = isLocalUrl(project.href);
   const className =
@@ -979,7 +1283,7 @@ function ProjectPreview({
         alt={project.alt}
         className="aspect-[16/9] w-full object-cover"
       />
-      <span className="flex items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-white">
+      <span className="flex items-center justify-between gap-3 px-5 py-4 pr-32 text-sm font-semibold text-white">
         <span>{project.name}</span>
         {localOnly ? (
           <span className="rounded-full bg-white/15 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-white/80">
@@ -994,7 +1298,8 @@ function ProjectPreview({
 
   return (
     <div className="relative">
-      <FavoriteControls project={project} favorites={favorites} />
+      <ProjectAssignmentControl project={project} />
+      <LocalStartButton projectName={project.name} dark />
       <a
         href={project.href}
         target="_blank"
@@ -1009,8 +1314,6 @@ function ProjectPreview({
 }
 
 function ProjectShowcase() {
-  const favorites = useFavoriteProjects();
-
   return (
     <section
       className="relative overflow-hidden py-24"
@@ -1050,7 +1353,7 @@ function ProjectShowcase() {
         <div className="grid gap-5 md:grid-cols-6">
           {secondaryProjects.map((project, index) => (
             <div key={project.name} className={getProjectGridClass(index)}>
-              <ProjectPreview project={project} favorites={favorites} />
+              <ProjectPreview project={project} />
             </div>
           ))}
         </div>
@@ -1075,8 +1378,6 @@ function getProjectGridClass(index: number) {
 }
 
 function ExternalProjects() {
-  const favorites = useFavoriteProjects();
-
   return (
     <section className="bg-[#f5f0e8] py-24">
       <div className="mx-auto max-w-6xl px-5">
@@ -1104,7 +1405,6 @@ function ExternalProjects() {
               key={project.name}
               project={project}
               badge="External repo"
-              favorites={favorites}
             />
           ))}
         </div>
@@ -1114,8 +1414,6 @@ function ExternalProjects() {
 }
 
 function KidsProjects() {
-  const favorites = useFavoriteProjects();
-
   return (
     <section className="bg-white py-24">
       <div className="mx-auto max-w-6xl px-5">
@@ -1143,7 +1441,6 @@ function KidsProjects() {
               key={project.name}
               project={project}
               badge="Kids repo"
-              favorites={favorites}
             />
           ))}
         </div>
@@ -1155,13 +1452,11 @@ function KidsProjects() {
 function ExternalProjectCard({
   project,
   badge,
-  favorites,
 }: {
   project:
-    | (typeof externalProjectPreviews)[number]
-    | (typeof kidsProjectPreviews)[number];
+  | (typeof externalProjectPreviews)[number]
+  | (typeof kidsProjectPreviews)[number];
   badge: string;
-  favorites: FavoriteControlsProps;
 }) {
   const localOnly = isLocalUrl(project.href);
   const visibleBadge = localOnly ? "Local only" : badge;
@@ -1174,7 +1469,7 @@ function ExternalProjectCard({
         alt={project.alt}
         className="aspect-[16/9] w-full object-cover"
       />
-      <span className="block px-5 py-4">
+      <span className="block px-5 py-4 pr-32">
         <span className="mb-2 inline-flex rounded-full bg-black/[0.06] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-widest text-black/55">
           {visibleBadge}
         </span>
@@ -1194,7 +1489,8 @@ function ExternalProjectCard({
 
   return (
     <div className="relative">
-      <FavoriteControls project={project} favorites={favorites} />
+      <ProjectAssignmentControl project={project} />
+      <LocalStartButton projectName={project.name} />
       <a
         href={project.href}
         target="_blank"
@@ -1205,6 +1501,36 @@ function ExternalProjectCard({
         {content}
       </a>
     </div>
+  );
+}
+
+export function ProjectTabPage({ tabId }: { tabId: string }) {
+  const { tabs } = useProjectTabs();
+  const tab = tabs.find((candidate) => candidate.id === tabId);
+
+  if (!tab) {
+    return (
+      <section className="mx-auto max-w-6xl px-5 py-24 text-center">
+        <h1 className="text-3xl font-bold">Tab not found</h1>
+        <p className="mt-3 text-muted-foreground">
+          This tab may have been removed from this browser.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <CuratedProjectShelf
+      eyebrow={tab.protected ? "Complete collection" : "Saved tab"}
+      title={tab.name}
+      description={
+        tab.protected
+          ? "Every app in the portfolio, including external and kids projects."
+          : "Apps assigned to this tab. Add more with + or remove them with −."
+      }
+      tabId={tab.id}
+      emptyMessage="This tab is empty. Use + on any app card to add one."
+    />
   );
 }
 
@@ -1224,30 +1550,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <Link
-              to="/just-for-me"
-              className="transition-colors hover:text-foreground"
-            >
-              Just for Me
-            </Link>
-            <Link
-              to="/to-be-published"
-              className="transition-colors hover:text-foreground"
-            >
-              To-be-Published
-            </Link>
-            <Link
-              to="/money-ready"
-              className="transition-colors hover:text-foreground"
-            >
-              Money-Ready
-            </Link>
-            <Link
-              to="/using"
-              className="transition-colors hover:text-foreground"
-            >
-              Using
-            </Link>
+            <TabNavigation light />
           </div>
 
           <p className="text-xs text-muted-foreground">

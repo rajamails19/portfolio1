@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { projectRegistry } from "@/lib/project-registry";
+import { LocalStartButton, ProjectAssignmentControl } from "./index";
 import { ArrowUpRight, MonitorDot, Sparkles } from "lucide-react";
 
 export const Route = createFileRoute("/control-center")({
@@ -103,20 +104,28 @@ function ProjectTile({
 
   if (project.external) {
     return (
-      <a
-        href={project.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-      >
-        {content}
-      </a>
+      <div className="relative">
+        <ProjectAssignmentControl project={project} />
+        <LocalStartButton projectName={project.name} />
+        <a
+          href={project.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={className}
+        >
+          {content}
+        </a>
+      </div>
     );
   }
 
   return (
-    <Link to={project.href} className={className}>
+    <div className="relative">
+      <ProjectAssignmentControl project={project} />
+      <LocalStartButton projectName={project.name} />
+      <Link to={project.href} className={className}>
       {content}
-    </Link>
+      </Link>
+    </div>
   );
 }
