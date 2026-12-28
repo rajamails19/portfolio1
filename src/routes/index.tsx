@@ -477,9 +477,11 @@ const allProjectPreviews = uniqueProjectsByHref([
 ]);
 
 const tabsStorageKey = "portfolio-raja-tabs-v1";
+const tabsStorageUpdatedAtKey = "portfolio-raja-tabs-updated-at-v1";
 const tabChangeEvent = "portfolio-raja-tabs-changed";
 const allAppsTabId = "all-apps";
 const cloudTabStateId = "portfolio-raja-main";
+let cloudWriteQueue = Promise.resolve();
 
 type ProjectTab = {
   id: string;
@@ -609,15 +611,34 @@ function useProjectTabs() {
     const syncCloudState = async () => {
       const { data, error } = await client
         .from("portfolio_tab_state")
-        .select("state")
+        .select("state, updated_at")
         .eq("id", cloudTabStateId)
         .maybeSingle();
 
       if (cancelled || error) return;
 
       if (data?.state) {
+        const localUpdatedAt = Number(
+          window.localStorage.getItem(tabsStorageUpdatedAtKey),
+        );
+        const cloudUpdatedAt = Date.parse(data.updated_at ?? "");
+        if (localUpdatedAt && cloudUpdatedAt && localUpdatedAt > cloudUpdatedAt) {
+          const localState = readProjectTabs();
+          cloudWriteQueue = cloudWriteQueue.then(async () => {
+            await client.from("portfolio_tab_state").upsert({
+              id: cloudTabStateId,
+              state: localState,
+              updated_at: new Date(localUpdatedAt).toISOString(),
+            });
+          });
+          return;
+        }
         const cloudState = parseProjectTabs(data.state);
         window.localStorage.setItem(tabsStorageKey, JSON.stringify(cloudState));
+        window.localStorage.setItem(
+          tabsStorageUpdatedAtKey,
+          String(cloudUpdatedAt || Date.now()),
+        );
         setState(cloudState);
         window.dispatchEvent(new Event(tabChangeEvent));
         return;
@@ -629,6 +650,7 @@ function useProjectTabs() {
         state: localState,
         updated_at: new Date().toISOString(),
       });
+      window.localStorage.setItem(tabsStorageUpdatedAtKey, String(Date.now()));
     };
 
     void syncCloudState();
@@ -646,15 +668,19 @@ function useProjectTabs() {
       },
     };
     window.localStorage.setItem(tabsStorageKey, JSON.stringify(normalized));
+    const localUpdatedAt = Date.now();
+    window.localStorage.setItem(tabsStorageUpdatedAtKey, String(localUpdatedAt));
     setState(normalized);
     window.dispatchEvent(new Event(tabChangeEvent));
 
     const client = getSupabaseClient();
     if (client) {
-      void client.from("portfolio_tab_state").upsert({
-        id: cloudTabStateId,
-        state: normalized,
-        updated_at: new Date().toISOString(),
+      cloudWriteQueue = cloudWriteQueue.then(async () => {
+        await client.from("portfolio_tab_state").upsert({
+          id: cloudTabStateId,
+          state: normalized,
+          updated_at: new Date(localUpdatedAt).toISOString(),
+        });
       });
     }
   };
