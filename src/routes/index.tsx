@@ -732,9 +732,11 @@ function useProjectTabs() {
 export function TabNavigation({
   mobile = false,
   light = false,
+  fullWidth = false,
 }: {
   mobile?: boolean;
   light?: boolean;
+  fullWidth?: boolean;
 }) {
   const { tabs, createTab } = useProjectTabs();
 
@@ -747,8 +749,8 @@ export function TabNavigation({
     <div
       className={
         mobile
-          ? "flex flex-col gap-1 text-sm text-white"
-          : `flex items-center gap-5 text-sm ${light ? "text-muted-foreground" : "text-white"}`
+          ? `flex flex-col gap-1 text-sm ${light ? "text-muted-foreground" : "text-white"}`
+          : `flex items-center gap-5 text-sm ${fullWidth ? "w-full min-w-0 flex-wrap justify-center" : ""} ${light ? "text-muted-foreground" : "text-white"}`
       }
     >
       {tabs.map((tab) => (
@@ -1575,8 +1577,8 @@ export function Footer() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <TabNavigation light />
+          <div className="w-full min-w-0 text-sm text-muted-foreground">
+            <TabNavigation light fullWidth />
           </div>
 
           <p className="text-xs text-muted-foreground">
