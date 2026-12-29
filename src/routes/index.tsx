@@ -819,19 +819,25 @@ export function LocalStartButton({
       });
       if (!health.ok) throw new Error("Unavailable");
 
-      const password = window.prompt("Enter local launch password");
-      if (password === null) {
-        appTab?.close();
-        setState("idle");
-        return;
+      const isLocalDashboard = ["localhost", "127.0.0.1"].includes(
+        window.location.hostname,
+      );
+      const params = new URLSearchParams({ project: projectName });
+      if (!isLocalDashboard) {
+        const password = window.prompt("Enter local launch password");
+        if (password === null) {
+          appTab?.close();
+          setState("idle");
+          return;
+        }
+        params.set("password", password);
       }
 
       const controller = new AbortController();
-      startTimeout = window.setTimeout(() => controller.abort(), 1400);
-      const response = await fetch(
-        `http://localhost:8099/start?project=${encodeURIComponent(projectName)}&password=${encodeURIComponent(password)}`,
-        { signal: controller.signal },
-      );
+      startTimeout = window.setTimeout(() => controller.abort(), 25000);
+      const response = await fetch(`http://localhost:8099/start?${params}`, {
+        signal: controller.signal,
+      });
       const result = (await response.json()) as {
         ok?: boolean;
         url?: string;

@@ -75,7 +75,21 @@ function json(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-function start(projectName) {
+async function waitForServer(appPort, timeoutMs = 20000) {
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < timeoutMs) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${appPort}`);
+      if (response.status < 500) return true;
+    } catch {
+      // The app is still booting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return false;
+}
+
+async function start(projectName) {
   const config = launchers[projectName];
   if (!config) return { ok: false, error: "This app has no local launch configuration yet." };
 
@@ -86,25 +100,34 @@ function start(projectName) {
 
   const existing = active.get(projectName);
   if (existing && existing.exitCode === null) {
-    return { ok: true, alreadyRunning: true, url: `http://localhost:${config.port}` };
+    const ready = await waitForServer(config.port);
+    return ready
+      ? { ok: true, alreadyRunning: true, url: `http://localhost:${config.port}` }
+      : { ok: false, error: "The app did not respond on its local port." };
   }
 
   const command = config.script ? ["run", config.script] : ["run", "dev", "--", "--port", String(config.port)];
   const child = spawn("npm", command, { cwd, detached: false, stdio: "inherit" });
   active.set(projectName, child);
   child.on("exit", () => active.delete(projectName));
+  const ready = await waitForServer(config.port);
+  if (!ready) {
+    return { ok: false, error: "The app did not finish starting on its local port." };
+  }
   return { ok: true, started: true, url: `http://localhost:${config.port}` };
 }
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return json(res, 204, {});
   const url = new URL(req.url ?? "/", `http://localhost:${port}`);
   if (url.pathname === "/health") return json(res, 200, { ok: true });
   if (url.pathname === "/start") {
-    if (url.searchParams.get("password") !== launchPassword) {
+    const origin = req.headers.origin ?? "";
+    const isLocalDashboard = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+    if (!isLocalDashboard && url.searchParams.get("password") !== launchPassword) {
       return json(res, 401, { ok: false, error: "Wrong password" });
     }
-    const result = start(url.searchParams.get("project") ?? "");
+    const result = await start(url.searchParams.get("project") ?? "");
     return json(res, result.ok ? 200 : 404, result);
   }
   return json(res, 404, { ok: false, error: "Not found" });
