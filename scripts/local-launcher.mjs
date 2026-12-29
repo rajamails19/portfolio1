@@ -32,13 +32,13 @@ const launchers = {
   "StudyDeck": { script: "dev:intervqans", port: 8122 },
   "Campus AI": { script: "dev:schoolosagent", port: 8119 },
   Stage: { script: "dev:serverdashboard", port: 8120 },
-  "AI Engg Jobs": { cwd: "/Users/rajav/Documents/Coding/Claude-help/aienggjobs", port: 8151 },
+  "AI Engg Jobs": { cwd: "/Users/rajav/Documents/Coding/Claude-help/aienggjobs", script: "dev", port: 8151, portArgs: ["--port"] },
   "Grocery Semantic Search": { cwd: "/Users/rajav/Documents/Coding/Claude-help/grocery-semantic-search", port: 8160 },
   PKOS: { cwd: "/Users/rajav/Documents/Coding/Claude-help/pkos", port: 3011 },
   "Acme Ask": { cwd: "/Users/rajav/Documents/Coding/Claude-help/rag-access-demo", port: 3014 },
-  "Lumen Vault": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/gallerywithphotovideoraja", port: 8170 },
-  Lumenary: { cwd: "/Users/rajav/Documents/Coding/CGPT-help/textbookchunksraja", port: 8171 },
-  ReactDocs: { cwd: "/Users/rajav/Documents/Coding/Claude-help/react-tutorial-platform", port: 8172 },
+  "Lumen Vault": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/gallerywithphotovideoraja", script: "dev", port: 8170, portArgs: ["--port"] },
+  Lumenary: { cwd: "/Users/rajav/Documents/Coding/CGPT-help/textbookchunksraja", script: "dev", port: 8171, portArgs: ["--port"] },
+  ReactDocs: { cwd: "/Users/rajav/Documents/Coding/Claude-help/react-tutorial-platform", script: "dev", port: 8172, portArgs: ["--port"] },
   "Sheel Tech Learn": { script: "dev:sheeltechlearn", port: 8123 },
   "Telugu Trace Kids": { script: "dev:telugu-trace-kids", port: 8108 },
   Kudos: { script: "dev:kudosclone", port: 8112 },
@@ -48,19 +48,19 @@ const launchers = {
   "PokéChess": { script: "dev:pokechessgame", port: 8116 },
   VroomVerse: { script: "dev:wheelsandmachines", port: 8117 },
   Spellwing: { script: "dev:spellbeequiz", port: 8125 },
-  Jotify: { cwd: "/Users/rajav/Documents/Coding/CGPT-help/jotandgleam", port: 8080 },
-  "GPT Omni Agents": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/gptomniagents", port: 8140 },
-  "GPT Telugu": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/gpttelugu", port: 8141 },
-  QuestKid: { cwd: "/Users/rajav/Documents/Coding/Claude-help/dad-quiz-kids", port: 8101 },
-  "Wonder Workshop": { cwd: "/Users/rajav/Documents/Coding/Claude-help/draw-arrt", port: 8102 },
-  "Chess for Fun": { cwd: "/Users/rajav/Documents/Coding/Claude-help/chess-for-fun", port: 8103 },
-  "Meenu's Bow World": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/kidshlo", port: 8104 },
-  Shruti: { cwd: "/Users/rajav/Documents/Coding/Claude-help/learnpooja", port: 8105 },
-  "Story Buddy AI": { cwd: "/Users/rajav/Documents/Coding/Claude-help/story-buddy-ai", port: 8106 },
-  "Telugu Tales": { cwd: "/Users/rajav/Documents/Coding/Claude-help/telugu-tales", port: 8107 },
-  "Tic Tac Toe": { cwd: "/Users/rajav/Documents/Coding/Claude-help/tic-tac-toe", port: 8109 },
-  KeyQuest: { cwd: "/Users/rajav/Documents/Coding/Claude-help/typing-kids-app", port: 8110 },
-  DragonHub: { cwd: "/Users/rajav/Documents/Coding/CGPT-help/wingsdemo-main", port: 8111 },
+  Jotify: { cwd: "/Users/rajav/Documents/Coding/CGPT-help/jotandgleam", script: "dev", port: 8080, portArgs: ["--port"] },
+  "GPT Omni Agents": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/gptomniagents", script: "dev", port: 8140, portArgs: ["--port"] },
+  "GPT Telugu": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/gpttelugu", script: "dev", port: 8141, portArgs: ["--port"] },
+  QuestKid: { cwd: "/Users/rajav/Documents/Coding/Claude-help/dad-quiz-kids", script: "dev", port: 8101, portArgs: ["--port"] },
+  "Wonder Workshop": { cwd: "/Users/rajav/Documents/Coding/Claude-help/draw-arrt", script: "dev", port: 8102, portArgs: ["--port"] },
+  "Chess for Fun": { cwd: "/Users/rajav/Documents/Coding/Claude-help/chess-for-fun", script: "dev", port: 8103, portArgs: ["--port"] },
+  "Meenu's Bow World": { cwd: "/Users/rajav/Documents/Coding/CGPT-help/kidshlo", script: "dev", port: 8104, portArgs: ["--port"] },
+  Shruti: { cwd: "/Users/rajav/Documents/Coding/Claude-help/learnpooja", script: "dev", port: 8105, portArgs: ["--port"] },
+  "Story Buddy AI": { cwd: "/Users/rajav/Documents/Coding/Claude-help/story-buddy-ai", script: "dev", port: 8106, portArgs: ["-p"] },
+  "Telugu Tales": { cwd: "/Users/rajav/Documents/Coding/Claude-help/telugu-tales", script: "dev", port: 8107, portArgs: ["-p"] },
+  "Tic Tac Toe": { cwd: "/Users/rajav/Documents/Coding/Claude-help/tic-tac-toe", script: "dev", port: 8109, portArgs: ["--port"] },
+  KeyQuest: { cwd: "/Users/rajav/Documents/Coding/Claude-help/typing-kids-app", script: "dev", port: 8110, portArgs: ["--port"] },
+  DragonHub: { cwd: "/Users/rajav/Documents/Coding/CGPT-help/wingsdemo-main", script: "dev", port: 8111, portArgs: ["--port"] },
 };
 
 const active = new Map();
@@ -106,7 +106,10 @@ async function start(projectName) {
       : { ok: false, error: "The app did not respond on its local port." };
   }
 
-  const command = config.script ? ["run", config.script] : ["run", "dev", "--", "--port", String(config.port)];
+  const command = ["run", config.script ?? "dev"];
+  if (config.portArgs) {
+    command.push("--", ...config.portArgs, String(config.port));
+  }
   const child = spawn("npm", command, { cwd, detached: false, stdio: "inherit" });
   active.set(projectName, child);
   child.on("exit", () => active.delete(projectName));

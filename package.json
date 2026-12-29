@@ -12,7 +12,7 @@
     "dev:forma-fitness": "bash scripts/check-port.sh 8088 && npm --prefix apps/forma-fitness run dev -- -p 8088",
     "dev:genzstylelearn": "bash scripts/check-port.sh 8089 && npm --prefix apps/genzstylelearn run dev -- --port 8089",
     "dev:resetmindproj": "bash scripts/check-port.sh 8091 && npm --prefix apps/resetmindproj run dev -- --port 8091",
-    "dev:abc-notes": "npm --prefix apps/apple-notes-clone run dev",
+    "dev:abc-notes": "bash scripts/check-port.sh 8092 && PORT=8092 npm --prefix apps/apple-notes-clone run dev",
     "dev:ai-ascend-academy": "bash scripts/check-port.sh 8093 && npm --prefix apps/ai-ascend-academy run dev -- --port 8093",
     "dev:capture-thoughts": "bash scripts/check-port.sh 8094 && npm --prefix apps/capture-thoughts run dev -- --port 8094",
     "dev:guide-learn-ai": "bash scripts/check-port.sh 8095 && npm --prefix apps/guide-learn-ai run dev -- --port 8095",
