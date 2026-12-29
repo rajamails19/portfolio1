@@ -36,8 +36,11 @@ export const qansChaatSection: Section = {
         {
           type: "list",
           items: [
-            "**Browser contexts:** Isolated incognito-like sessions",
-            "**No WebDriver:** Direct browser automation via native protocols",
+            "**Browser Context:** Isolated incognito-like sessions",
+            "**No Web Driver Needed:** Direct browser automation via native protocols",
+            "**Client & Server Architecture:** the test sends commands over one open connection, and Playwright drives Chromium, Firefox or WebKit.",
+            "**Uses WebSocket - replaced HttpProtocol:** Playwright uses a persistent WebSocket connection to send JSON commands thus replacing traditional HTTP protocols.",
+            "**Fixture & POM Modal - for Large Test Suites & Sequential-parallel Runs:** Playwright Fixtures and Page Object Model modernize test architecture with native dependency injection to directly run sequential tests",
           ],
         },
         { type: "link", href: "https://www.browserstack.com/guide/playwright-architecture#:~:text=Key%20Architectural%20Principles%20of%20Playwright", label: "📖 BrowserStack — Architectural principles" },
@@ -103,6 +106,14 @@ export const qansChaatSection: Section = {
       difficulty: "Easy",
       answer: [
         {
+          type: "list",
+          items: [
+            "One browser can hold many contexts, and each context can hold many pages.",
+            "Locators find elements when you use them, and actions wait until the element is ready.",
+            "Assertions with `expect` keep retrying, so I rarely need manual waits.",
+          ],
+        },
+        {
           type: "image",
           src: "/images/playwright-concepts-reference.png",
           alt: "Brief Playwright Concepts reference table covering browsers, contexts, pages, locators, actions, assertions, and waiting",
@@ -118,6 +129,14 @@ export const qansChaatSection: Section = {
       difficulty: "Easy",
       answer: [
         {
+          type: "list",
+          items: [
+            "A test is simple: go to a page, do something, then check the result.",
+            "Actions like `click` and `fill` wait for the element on their own.",
+            "I always finish with an assertion, otherwise the test proves nothing.",
+          ],
+        },
+        {
           type: "image",
           src: "/images/playwright-interactions.png",
           alt: "Basic Playwright interactions showing clicking, typing, and navigation examples",
@@ -132,6 +151,14 @@ export const qansChaatSection: Section = {
       tags: ["Playwright", "Configuration"],
       difficulty: "Medium",
       answer: [
+        {
+          type: "list",
+          items: [
+            "`playwright.config.ts` is one place for settings shared by all tests.",
+            "There I set the base URL, timeouts, retries, workers and reporters.",
+            "Projects let the same tests run on different browsers or devices.",
+          ],
+        },
         {
           type: "image",
           src: "/images/playwright-configuration.png",
@@ -149,6 +176,14 @@ export const qansChaatSection: Section = {
       answer: [
         { type: "heading", content: "Common Assertions" },
         {
+          type: "list",
+          items: [
+            "First I check the status code, because it tells me if the call worked at all.",
+            "Then I check the body: the important fields and their values, not just that something came back.",
+            "For negative cases I send bad input and expect the right error.",
+          ],
+        },
+        {
           type: "image",
           src: "/images/playwright-api-assertions.png",
           alt: "Common Playwright API assertions for status code, response body, headers, and response time",
@@ -164,6 +199,14 @@ export const qansChaatSection: Section = {
       difficulty: "Medium",
       answer: [
         {
+          type: "list",
+          items: [
+            "I start with role and name, because that's how a user sees the page.",
+            "Next come label, placeholder and text; test id is my backup.",
+            "CSS and XPath are the last choice, because they break when the layout changes.",
+          ],
+        },
+        {
           type: "image",
           src: "/images/playwright-locator-strategies.png",
           alt: "Playwright locator strategies showing recommended user-facing locators, CSS and XPath locators, and combined locators",
@@ -178,6 +221,14 @@ export const qansChaatSection: Section = {
       tags: ["Playwright", "Actions"],
       difficulty: "Medium",
       answer: [
+        {
+          type: "list",
+          items: [
+            "The everyday ones are `click`, `fill`, `check`, `selectOption` and `press`.",
+            "I use `fill` for most typing, and key-by-key typing only when the page needs it.",
+            "Each action waits for the element to be ready before doing anything.",
+          ],
+        },
         {
           type: "image",
           src: "/images/playwright-common-actions-1.png",
@@ -198,6 +249,14 @@ export const qansChaatSection: Section = {
       tags: ["Playwright", "Assertions"],
       difficulty: "Medium",
       answer: [
+        {
+          type: "list",
+          items: [
+            "Web assertions like `toBeVisible` and `toHaveText` wait and retry.",
+            "Plain ones like `toBe` or `toEqual` check once, so I use them for values I already have.",
+            "Soft assertions note a failure and let the test continue.",
+          ],
+        },
         {
           type: "image",
           src: "/images/playwright-assertion-types.png",
@@ -268,6 +327,7 @@ export const qansChaatSection: Section = {
           items: [
             "Storage State (`storageState.json`)",
             "API-based login using `request.newContext()`",
+            "Log in once, save the state, and let the tests reuse it, so they don't repeat the login screen.",
           ],
         },
         { type: "link", href: "https://playwright.dev/docs/auth#basic-shared-account-in-all-tests", label: "📖 Playwright docs — Reuse login state" },
@@ -284,6 +344,13 @@ export const qansChaatSection: Section = {
           type: "text",
           content:
             "Don't just add retries — find the cause. Record a ==trace== for failed runs, then look for the usual suspects: fixed sleeps (`waitForTimeout`), one-shot checks instead of web-first assertions, tests sharing data, and a slower CI machine.",
+        },
+        {
+          type: "list",
+          items: [
+            "I treat a flaky test as a real bug, because it makes the team stop trusting the suite.",
+            "Often it's timing: CI is slower, so weak waits fail there first.",
+          ],
         },
         {
           type: "code",
@@ -335,6 +402,13 @@ npx playwright show-trace trace.zip                                  # replay wh
           type: "text",
           content:
             "A web-first assertion like `expect(locator).toBeVisible()` ==retries until it is true== or the timeout hits. A manual check such as `await locator.isVisible()` reads the page once and returns immediately, so a slow render fails the test.",
+        },
+        {
+          type: "list",
+          items: [
+            "In simple words: it keeps looking for a few seconds before giving up.",
+            "The common mistake is forgetting `await`, so I let the linter catch that.",
+          ],
         },
         {
           type: "code",
@@ -402,6 +476,13 @@ test('slow report export', async ({ page }) => {
           content: "Find out why a step is slow first; raise a timeout only for a genuinely slow step.",
         },
         {
+          type: "list",
+          items: [
+            "The test timeout covers the whole test; the expect timeout covers just one check.",
+            "A very long timeout only makes a real failure slower to show up.",
+          ],
+        },
+        {
           type: "callout",
           variant: "tip",
           content:
@@ -427,6 +508,13 @@ test('slow report export', async ({ page }) => {
           type: "text",
           content:
             "`page.route()` intercepts a request so you can ==fulfil it with fake data, change it, or fail it==. Use it for hard-to-reach states (500 error, empty list, slow response) and to keep UI tests independent of an unstable backend. Keep a few true end-to-end tests with no mocks.",
+        },
+        {
+          type: "list",
+          items: [
+            "For example, I can't ask the real server to fail on demand, but a mock can.",
+            "The risk is that the mock drifts from the real API, so I keep its shape up to date.",
+          ],
         },
         {
           type: "code",
@@ -471,6 +559,13 @@ expect((await responsePromise).status()).toBe(200);`,
           type: "text",
           content:
             "Put page logic in ==Page Object classes==, then hand them to tests through ==custom fixtures==, so tests never write `new CartPage(page)` themselves. Setup and teardown come for free.",
+        },
+        {
+          type: "list",
+          items: [
+            "When a button changes, I fix it in one page class, not in fifty tests.",
+            "I keep page objects small, one per page or big component.",
+          ],
         },
         {
           type: "code",
@@ -526,6 +621,13 @@ test('adds milk', async ({ cartPage }) => {
             "Create the test data through the ==API== (fast and reliable) and use the UI only for the behaviour under test. Every test makes its own data with a unique value, so tests never depend on each other or on run order. Cleanup goes in fixture teardown so it runs even when the test fails.",
         },
         {
+          type: "list",
+          items: [
+            "Logging in and filling a cart by clicking is slow and breaks easily.",
+            "If the cart test fails, I want it to mean the cart is broken, not the signup form.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `const test = base.extend<{ order: string }>({
@@ -570,6 +672,13 @@ test('customer sees a refunded order', async ({ page, order }) => {
             "All three work through locators — no manual `switchTo()` like Selenium. Shadow DOM is pierced automatically, iframes need `frameLocator`, and for popups you ==start listening before the click==.",
         },
         {
+          type: "list",
+          items: [
+            "A payment box is a typical iframe; a “Print receipt” link is a typical new tab.",
+            "For a popup, I wait for the `popup` event and then work with it like any other page.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `// iframe
@@ -611,6 +720,13 @@ await page.getByRole('button', { name: 'Confirm' }).click();`,
           type: "text",
           content:
             "`toHaveScreenshot()` saves a screenshot on the first run as the ==baseline==; later runs compare against it and fail on pixel differences. Mask or freeze anything that changes (dates, ads, animations).",
+        },
+        {
+          type: "list",
+          items: [
+            "It catches things normal assertions miss, like overlapping buttons or a broken layout.",
+            "When a change is intended, I review the difference and then update the baseline.",
+          ],
         },
         {
           type: "code",
@@ -660,6 +776,13 @@ await page.getByRole('button', { name: 'Confirm' }).click();`,
           type: "text",
           content:
             "Three levers: ==workers== (parallel on one machine), ==sharding== (split across machines) and running only what is needed (tags, changed areas). Keep tests independent so they can run in any order.",
+        },
+        {
+          type: "list",
+          items: [
+            "Workers are more hands on one machine; shards are more machines.",
+            "On every pull request I'd run smoke tests, and the full suite at night or before release.",
+          ],
         },
         {
           type: "code",
@@ -757,6 +880,13 @@ await page.getByRole('button', { name: 'Pay' }).click();`,
             "A locator that matches ==more than one element== throws a strict mode violation when you act on it — Playwright refuses to guess. Make the locator specific: by role and name, by test id, scoped inside a container, or filtered.",
         },
         {
+          type: "list",
+          items: [
+            "It's actually helpful: it stops the test from clicking the wrong “Add” button.",
+            "Adding `first()` just to silence the error is a shortcut I avoid.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `// Error: strict mode violation — 3 'Add' buttons match
@@ -800,6 +930,13 @@ await page.getByRole('button', { name: 'Add' }).first().click();`,
           type: "text",
           content:
             "Log in once per role in a ==setup project==, save each session to a `storageState` file, and let the test projects reuse it. Tests start already signed in.",
+        },
+        {
+          type: "list",
+          items: [
+            "It saves a lot of time: hundreds of tests don't each repeat the login screen.",
+            "I still keep one or two tests that log in through the screen, so login itself is covered.",
+          ],
         },
         {
           type: "code",
@@ -901,6 +1038,13 @@ test.use({ storageState: '.auth/admin.json' });`,
             "Tag tests so you can run subsets (`@smoke`, `@regression`), mark known problems instead of deleting tests, and use `test.step` so the report reads like a story.",
         },
         {
+          type: "list",
+          items: [
+            "I use `skip` when a test doesn't apply, and `fixme` when it's broken and needs work.",
+            "A skipped test should carry a reason and a ticket number, or it gets forgotten.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `test('guest can check out', { tag: '@smoke' }, async ({ page }) => {
@@ -955,6 +1099,13 @@ npx playwright test --grep-invert @slow       # everything except slow ones`,
             "Every test gets a fresh browser context, so tests are ==isolated by default== and can run in parallel. `beforeEach` runs before every test; `beforeAll` runs once per worker, not once overall. Tests that depend on each other are a smell — the better fix is for each test to create its own data.",
         },
         {
+          type: "list",
+          items: [
+            "In simple words, every test should be able to run alone and in any order.",
+            "I use `beforeEach` for steps like opening the page, and keep shared data out of it.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `test.describe('order lifecycle', () => {
@@ -1006,6 +1157,13 @@ npx playwright test --grep-invert @slow       # everything except slow ones`,
             "Upload by ==setting the files directly== on the input — no operating-system dialog. For a download, start waiting for the event before the click, then check the file's content, not just that it arrived.",
         },
         {
+          type: "list",
+          items: [
+            "For upload I can point to a small sample file kept with the tests.",
+            "I also try the bad cases, like a wrong file type or a file that's too big.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `// Upload
@@ -1055,6 +1213,13 @@ expect(csv).toContain('order_id,status');`,
           type: "text",
           content:
             "Set them as ==context options== — Playwright fakes the browser's environment, so one machine can pretend to be a phone in another city. For time-based features, `page.clock` fast-forwards instead of waiting.",
+        },
+        {
+          type: "list",
+          items: [
+            "For a store locator, I set a city and check that the nearest store shows first.",
+            "Emulation is great for daily runs, but I still check key flows on a real phone.",
+          ],
         },
         {
           type: "code",
@@ -1109,6 +1274,13 @@ await expect(page.getByText('Session expired')).toBeVisible();`,
             "Use `@axe-core/playwright` to scan a page for WCAG violations inside the normal test run. Automated scans catch common issues (contrast, missing labels, bad ARIA) but ==not everything== — pair them with keyboard checks and manual review.",
         },
         {
+          type: "list",
+          items: [
+            "I start with the important pages: home, search, cart and checkout.",
+            "If there are many old issues, I record them and stop any new ones getting in.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `import AxeBuilder from '@axe-core/playwright';
@@ -1154,6 +1326,13 @@ await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
           type: "text",
           content:
             "Use the official Playwright Docker image (browsers and system libraries preinstalled), run the tests, and ==upload the report as an artifact even when tests fail==. Keep traces and screenshots of failures.",
+        },
+        {
+          type: "list",
+          items: [
+            "Tests run on every pull request, so problems show up before merging.",
+            "When something fails, the report and trace mean nobody has to guess.",
+          ],
         },
         {
           type: "code",
@@ -1207,6 +1386,13 @@ await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
             "`expect.poll()` repeatedly runs your function — often an API call — until the value matches or the timeout hits. `expect(async () => {...}).toPass()` retries a whole block, UI steps included. Both replace fixed sleeps.",
         },
         {
+          type: "list",
+          items: [
+            "An order moving from “received” to “packed” is a good example.",
+            "A fixed sleep is either too short and flaky, or too long and slow.",
+          ],
+        },
+        {
           type: "code",
           language: "typescript",
           content: `// Poll the API until the order is packed
@@ -1239,6 +1425,521 @@ await expect(async () => {
             "**Interviewer expectation:** Polling instead of fixed waits, sensible intervals, and a timeout so a stuck job fails with a clear message.",
         },
         { type: "link", href: "https://playwright.dev/docs/test-assertions#expectpoll", label: "📖 Playwright docs — expect.poll" },
+      ],
+    },
+    {
+      id: "pw-click-does-nothing",
+      category: "Playwright",
+      question: "Scenario: your test clicks “Place Order”, no error is thrown, but sometimes nothing happens. What do you do?",
+      tags: ["Playwright", "Flaky Tests", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Playwright already waits for the button to be visible, stable, enabled and not covered. So the usual cause is that the page ==isn't ready to react yet== — the button is drawn before its JavaScript is attached. Don't add `force: true` or a sleep; wait for the effect of the click.",
+        },
+        {
+          type: "list",
+          items: [
+            "First I'd run it many times to see how often it really happens.",
+            "What I care about is that the order was created, not that the click happened.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// Wrong: force skips the checks and hides the real problem
+// await page.getByRole('button', { name: 'Place order' }).click({ force: true });
+
+// Right: start listening, click, then prove it worked
+const orderResponse = page.waitForResponse(
+  r => r.url().includes('/api/orders') && r.request().method() === 'POST',
+);
+await page.getByRole('button', { name: 'Place order' }).click();
+expect((await orderResponse).ok()).toBeTruthy();
+await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible();`,
+        },
+        {
+          type: "text",
+          content:
+            "Check the ==trace==: was the request ever sent? If not, report it — a real shopper clicking fast hits the same bug. The app should keep the button disabled until it is ready.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Pressing a self-checkout button while the screen is still loading — the button is drawn, but nothing is listening.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Know the actionability checks, avoid `force: true`, verify the outcome. **Likely follow-up:** “Why not retry the click?” A retry can place two orders.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/navigations#hydration", label: "📖 Playwright docs — Hydration" },
+      ],
+    },
+    {
+      id: "pw-random-promo-popup",
+      category: "Playwright",
+      question: "Scenario: a “Join our rewards” popup appears at random and breaks a different test each run. How do you handle it?",
+      tags: ["Playwright", "Popups", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Don't sprinkle `if (await popup.isVisible())` everywhere — it can appear at any moment. Register a ==locator handler== once: Playwright runs it whenever the popup is in the way of an action or assertion.",
+        },
+        {
+          type: "list",
+          items: [
+            "These popups often come from marketing tools, so I'd ask who controls them.",
+            "I close it the way a user would, and don't hide it with CSS tricks.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// In a fixture or beforeEach
+await page.addLocatorHandler(
+  page.getByRole('dialog', { name: 'Join our rewards' }),
+  async dialog => {
+    await dialog.getByRole('button', { name: 'No thanks' }).click();
+  },
+);
+
+// The test itself stays clean
+await page.getByRole('link', { name: 'Checkout' }).click();`,
+        },
+        {
+          type: "text",
+          content:
+            "Even better, ask the team for a ==flag or cookie== that turns the popup off in test environments.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A greeter who moves the free-sample cart out of the aisle whenever it rolls in, so shoppers never stop.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `addLocatorHandler` for unpredictable overlays, a flag for predictable ones. **Likely follow-up:** “Then who tests the popup?” One dedicated test without the handler.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/api/class-page#page-add-locator-handler", label: "📖 Playwright docs — addLocatorHandler" },
+      ],
+    },
+    {
+      id: "pw-dynamic-order-table",
+      category: "Playwright",
+      question: "Scenario: verify order #10452 shows “Shipped” in a table where the rows move around on every load.",
+      tags: ["Playwright", "Locators", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Never use the row number such as `nth(3)`. ==Find the row by its content==, then look only inside that row. Sorting and new orders can no longer break the test.",
+        },
+        {
+          type: "list",
+          items: [
+            "I think like a user: find my order number, then read its status.",
+            "It's best when the test creates that order itself, so the data is always there.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `const row = page.getByRole('row').filter({
+  has: page.getByRole('cell', { name: '10452', exact: true }),
+});
+
+await expect(row).toHaveCount(1);
+await expect(row.getByRole('cell', { name: 'Shipped' })).toBeVisible();
+await row.getByRole('button', { name: 'Track' }).click();`,
+        },
+        {
+          type: "text",
+          content:
+            "If the order may be on page 2, use the UI's search or filter first, or create the order by API so you control what is there.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Finding a parcel by the tracking number on its label, not by “third box from the left”.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Role and filter locators, no positions, controlled data. **Likely follow-up:** “Is the whole column sorted?” Assert the row count, then compare the cell texts with a sorted copy.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/locators#filter-by-childdescendant", label: "📖 Playwright docs — Filter by child" },
+      ],
+    },
+    {
+      id: "pw-autocomplete-typeahead",
+      category: "Playwright",
+      question: "Scenario: the search box suggests products as you type, and your test sometimes picks the wrong one. Why?",
+      tags: ["Playwright", "Interactions", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "The test clicks ==before the new suggestions arrive==. Wait for the exact suggestion by name, not the first item. If the box only reacts to real key presses, use `pressSequentially` instead of `fill`.",
+        },
+        {
+          type: "list",
+          items: [
+            "It passes on my fast laptop and fails in CI because the suggestions come back slower there.",
+            "I'd check the trace to see which list was on screen at the moment of the click.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `const search = page.getByRole('combobox', { name: 'Search products' });
+await search.pressSequentially('oat mil', { delay: 100 });
+
+// Wrong: may click a stale suggestion from earlier letters
+// await page.getByRole('option').first().click();
+
+// Right: wait for the exact suggestion
+await page.getByRole('option', { name: 'Oat milk 1L' }).click();
+await expect(page).toHaveURL(/oat-milk/);`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Grabbing the first bag on the pickup shelf instead of checking your name on it.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Assert on the specific option; key-by-key typing only when key events matter. **Likely follow-up:** “Test ‘no results’ or a slow API?” Mock the suggestion request.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/input#type-characters", label: "📖 Playwright docs — Type characters" },
+      ],
+    },
+    {
+      id: "pw-double-submit-order",
+      category: "Playwright",
+      question: "Scenario: a shopper double-clicks “Pay” and is charged twice. How would you write a test that catches this?",
+      tags: ["Playwright", "Network", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Test the ==effect, not the button==: count the payment requests the browser sends, and make the first response slow so a second click has a chance to get through.",
+        },
+        {
+          type: "list",
+          items: [
+            "This is a high-priority test, because it's real money and customer trust.",
+            "I'd also try the back button and a page refresh during payment.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `let payments = 0;
+await page.route('**/api/payments', async route => {
+  payments++;
+  await new Promise(done => setTimeout(done, 1000));   // slow on purpose
+  await route.fulfill({ status: 201, json: { id: 'A1' } });
+});
+
+await page.getByRole('button', { name: 'Pay' }).dblclick();
+await expect(page.getByRole('heading', { name: 'Order confirmed' })).toBeVisible();
+expect(payments).toBe(1);`,
+        },
+        {
+          type: "text",
+          content:
+            "A disabled button is only half the fix. The server must reject duplicates with an ==idempotency key== — add an API test that sends the same key twice.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A card swiped twice: the terminal must refuse the second charge, not hope the cashier notices.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Count requests, simulate slowness, test both UI and API. **Likely follow-up:** “Which layer owns the fix?” Both, but the server is the real guard.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/network#handle-requests", label: "📖 Playwright docs — Handle requests" },
+      ],
+    },
+    {
+      id: "pw-session-timeout-clock",
+      category: "Playwright",
+      question: "Scenario: the app warns at 14 minutes idle and logs you out at 15. How do you test it without waiting?",
+      tags: ["Playwright", "Clock", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Use the ==Clock API==: install a fake clock before the page loads, then jump forward in time. The test runs in seconds.",
+        },
+        {
+          type: "list",
+          items: [
+            "Nobody wants a test that sits for 15 minutes, so controlling time is the answer.",
+            "I'd also check that activity, like a click, resets the idle timer.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `await page.clock.install();
+await page.goto('/account');
+
+await page.clock.fastForward('14:00');
+await expect(page.getByText('You will be signed out soon')).toBeVisible();
+
+await page.clock.fastForward('01:00');
+await expect(page).toHaveURL(/login/);`,
+        },
+        {
+          type: "text",
+          content:
+            "`fastForward` jumps, like reopening a closed laptop; use `runFor` when every timer tick matters. The fake clock does ==not move the server's time== — test server expiry with a short-timeout setting or an expired token.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Turning the store clock forward to check the closing-time announcement, instead of waiting for closing.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `page.clock`, installed before load, client vs server timeout. **Likely follow-up:** “A ‘Stay signed in’ button?” Click it at the warning, jump again, assert you are still in.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/clock#test-inactivity-monitoring", label: "📖 Playwright docs — Inactivity testing" },
+      ],
+    },
+    {
+      id: "pw-third-party-payment",
+      category: "Playwright",
+      question: "Scenario: checkout uses a third-party payment form in an iframe. How do you test it without real cards or flaky runs?",
+      tags: ["Playwright", "Third Party", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Split it in two. Most tests ==mock the payment call your app controls==, so they are fast and can force declines and timeouts. A few smoke tests use the provider's ==sandbox with its test cards==.",
+        },
+        {
+          type: "list",
+          items: [
+            "We test our handling of the provider, not the provider itself.",
+            "The cases I care about are success, decline, timeout and the user closing the window.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// 1. Most tests: force a decline at your own API
+await page.route('**/api/payments', route =>
+  route.fulfill({ status: 402, json: { error: 'card_declined' } }),
+);
+await page.getByRole('button', { name: 'Pay' }).click();
+await expect(page.getByRole('alert')).toContainText('declined');
+
+// 2. A few smoke tests: the real sandbox iframe + test card
+const frame = page.frameLocator('iframe[title="Secure payment"]');
+await frame.getByLabel('Card number').fill('4242 4242 4242 4242');`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A fire drill uses the real exits, but no real fire.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** No third-party dependency in the main suite; sandbox only, never live cards or keys. **Likely follow-up:** “Is your mock still true?” Contract tests or a nightly sandbox run.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/best-practices#avoid-testing-third-party-dependencies", label: "📖 Playwright docs — Third parties" },
+      ],
+    },
+    {
+      id: "pw-data-driven-parameterize",
+      category: "Playwright",
+      question: "Scenario: checkout must pass for card, gift card and cash. How do you avoid three copy-pasted tests?",
+      tags: ["Playwright", "Data Driven", "Scenario"],
+      difficulty: "Easy",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Keep one test body and ==loop over a data table==. Each row becomes its own test with its own name, so a failure says which payment type broke.",
+        },
+        {
+          type: "list",
+          items: [
+            "Adding a new payment type then means adding one line of data.",
+            "I keep the data readable, so a non-developer can follow what is covered.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `const payments = [
+  { type: 'Card',      message: 'Paid by card' },
+  { type: 'Gift card', message: 'Gift card applied' },
+  { type: 'Cash',      message: 'Pay at pickup' },
+];
+
+for (const pay of payments) {
+  test('checkout with ' + pay.type, async ({ page }) => {
+    await page.goto('/checkout');
+    await page.getByLabel(pay.type, { exact: true }).check();
+    await page.getByRole('button', { name: 'Place order' }).click();
+    await expect(page.getByText(pay.message)).toBeVisible();
+  });
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "Loop ==outside== `test()`, not inside it: one test with a loop stops at the first failure and hides the rest. Bigger data can come from a JSON or CSV file.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** One checklist used at three registers, not three checklists copied by hand.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Unique titles, data separate from steps, independent runs. **Likely follow-up:** “One type needs extra steps?” If the flow really differs, write its own test instead of adding `if`s.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/test-parameterize#parameterized-tests", label: "📖 Playwright docs — Parameterized tests" },
+      ],
+    },
+    {
+      id: "pw-release-day-failures",
+      category: "Playwright",
+      question: "Scenario: release is in one hour and 30 tests just failed in CI. Walk me through what you do.",
+      tags: ["Playwright", "CI", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "==Triage before fixing==. 30 failures usually have 2–3 causes. For each group decide: product bug, test problem, or environment.",
+        },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "**Find the common factor** — same page, API or error? Open one trace per group.",
+            "**Check the environment** — new deployment, a service down, expired test data?",
+            "**Rerun only what failed** to separate real failures from flaky ones.",
+            "**Report real bugs now**, with the trace, so the release owner can decide.",
+            "**Quarantine known test problems** with a tag and a ticket — never delete or silently skip.",
+          ],
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `npx playwright test --last-failed               # rerun only the failures
+npx playwright show-report                      # group by error, open traces
+npx playwright test --grep-invert @quarantine   # run without known bad tests`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** All the registers go down at once: you check the network cable before repairing each register.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A calm order of steps, clear communication, and a release decision based on your evidence. **Likely follow-up:** “Afterwards?” Fix the root cause and empty the quarantine list.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/trace-viewer#tracing-on-ci", label: "📖 Playwright docs — Tracing on CI" },
+      ],
+    },
+    {
+      id: "pw-test-environments-secrets",
+      category: "Playwright",
+      question: "Scenario: one suite must run on dev, QA and staging with different URLs and logins. How, with no secrets in git?",
+      tags: ["Playwright", "Configuration", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Keep the ==tests environment-free==. The URL and logins come from environment variables, the config reads them, and CI injects the secrets.",
+        },
+        {
+          type: "list",
+          items: [
+            "The same test code runs everywhere; only the settings change.",
+            "If a password ever lands in git, I'd change it, not just delete the line.",
+          ],
+        },
+        {
+          type: "code",
+          language: "typescript",
+          content: `// playwright.config.ts
+export default defineConfig({
+  use: { baseURL: process.env.BASE_URL ?? 'http://localhost:3000' },
+});
+
+// test: relative paths only
+await page.goto('/login');
+await page.getByLabel('Email').fill(process.env.E2E_USER!);
+await page.getByLabel('Password').fill(process.env.E2E_PASSWORD!);`,
+        },
+        {
+          type: "code",
+          language: "bash",
+          content: `BASE_URL=https://qa.example.com npx playwright test
+BASE_URL=https://staging.example.com npx playwright test --grep @smoke`,
+        },
+        {
+          type: "text",
+          content:
+            "Local values go in a `.env` file that is ==git-ignored==; commit a `.env.example` with names only. Remember that traces record what was typed, so limit who can open them.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** One training script for every store; only the address and the door code change.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** `baseURL`, env variables or projects, a CI secret store. **Likely follow-up:** “What runs on production?” Only safe, read-only smoke tests.",
+        },
+        { type: "link", href: "https://playwright.dev/docs/test-parameterize#env-files", label: "📖 Playwright docs — Env files" },
       ],
     },
     {

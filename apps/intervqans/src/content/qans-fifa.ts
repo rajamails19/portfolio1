@@ -21,6 +21,13 @@ export const qansFifaSection: Section = {
             "**Props** are read-only inputs passed from a parent component to a child. **State** is data managed inside a component that can change over time.",
         },
         {
+          type: "list",
+          items: [
+            "If a child needs to change something, the parent passes down a function and the child calls it.",
+            "My rule: if only one component cares about it, it's state; if it comes from above, it's a prop.",
+          ],
+        },
+        {
           type: "callout",
           variant: "tip",
           content:
@@ -40,6 +47,13 @@ export const qansFifaSection: Section = {
           type: "text",
           content:
             "Hooks let functional components use ==state, side effects, refs, and reusable stateful logic== without writing class components.",
+        },
+        {
+          type: "list",
+          items: [
+            "Before Hooks, one feature's logic was split across several lifecycle methods in a class. Now it sits together.",
+            "When two screens need the same logic, I move it into a custom Hook and reuse it.",
+          ],
         },
         {
           type: "text",
@@ -72,6 +86,13 @@ export const qansFifaSection: Section = {
           content:
             "`useState` is a Hook used to store and update state inside a functional component. Updating state causes React to re-render the component.",
         },
+        {
+          type: "list",
+          items: [
+            "The new value shows up on the next render, not on the very next line of code.",
+            "If the new value depends on the old one, I pass a function, like `setCount(c => c + 1)`.",
+          ],
+        },
         { type: "code", language: "tsx", content: "const [count, setCount] = useState(0);" },
         {
           type: "callout",
@@ -93,6 +114,13 @@ export const qansFifaSection: Section = {
           type: "text",
           content:
             "`useEffect` is used to synchronize a component with external systems, such as APIs, timers, subscriptions, or browser APIs.",
+        },
+        {
+          type: "list",
+          items: [
+            "The dependency array decides when it runs again: when any of those values changes.",
+            "Whatever I start in an Effect, like a timer, I stop in its cleanup.",
+          ],
         },
         {
           type: "code",
@@ -129,6 +157,13 @@ export const qansFifaSection: Section = {
             "The Virtual DOM is a lightweight JavaScript representation of the UI. React compares changes and efficiently updates the necessary parts of the real DOM.",
         },
         {
+          type: "list",
+          items: [
+            "On every change React builds a new tree and compares it with the previous one.",
+            "I don't touch the DOM by hand. I change state, and React works out what to update.",
+          ],
+        },
+        {
           type: "callout",
           variant: "tip",
           content:
@@ -154,6 +189,13 @@ export const qansFifaSection: Section = {
           type: "text",
           content:
             "A `key` gives each list item a stable identity, helping React determine which items were added, removed, moved, or updated.",
+        },
+        {
+          type: "list",
+          items: [
+            "I use an id from the data, like the product id.",
+            "Using the array index is risky when items can be sorted or removed, because typed input can jump to another row.",
+          ],
         },
         {
           type: "code",
@@ -183,6 +225,13 @@ export const qansFifaSection: Section = {
           type: "text",
           content:
             "==Measure first== with the React Profiler — most re-renders are cheap. Fix only the slow ones. Often the real fix is moving state down into the component that uses it, not memoising.",
+        },
+        {
+          type: "list",
+          items: [
+            "A component re-renders when its state changes, its parent re-renders, or a context it reads changes.",
+            "If the project uses React Compiler, much of this memoizing is done for you.",
+          ],
         },
         {
           type: "table",
@@ -233,6 +282,13 @@ function Table({ rows, query }) {
             "A function remembers the state and props from the render it was created in. An effect or timer created once with `[]` keeps seeing the ==old values== forever.",
         },
         {
+          type: "list",
+          items: [
+            "You usually see it as a counter stuck at one number, or a click handler sending old form data.",
+            "I don't switch off the lint warning. It's normally pointing at this exact bug.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `// Bug: count is always 0 inside the interval
@@ -280,6 +336,13 @@ useEffect(() => {
             "If `id` changes quickly, a slow old response can arrive ==after== the newer one and overwrite it. Cancel the old request in the cleanup function.",
         },
         {
+          type: "list",
+          items: [
+            "Think of typing fast in search: the answer for “mi” can come back after the answer for “milk”.",
+            "In real projects I let TanStack Query handle this, instead of writing it in every component.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `useEffect(() => {
@@ -321,6 +384,13 @@ useEffect(() => {
           type: "text",
           content:
             "**Server state** lives on the backend and can go stale (orders, users). **Client state** lives only in the UI (open modal, selected tab). TanStack Query manages server state for you: ==caching, de-duplication, retries, background refetch== and invalidation.",
+        },
+        {
+          type: "list",
+          items: [
+            "With API data, the hard part isn't storing it, it's knowing when it's out of date.",
+            "Once the server data moves to a query library, very little is usually left for a global store.",
+          ],
         },
         {
           type: "code",
@@ -365,6 +435,13 @@ const save = useMutation({
             "Every component that reads a context re-renders when ==its value changes== — there is no built-in selector. Fine for slow-changing data (theme, logged-in user, locale). Wrong for fast-changing state (cart, form values, live prices).",
         },
         {
+          type: "list",
+          items: [
+            "Context is a way to pass a value down the tree. It isn't a full state manager.",
+            "With Redux or Zustand, a component picks just the slice it needs and re-renders only for that.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `// Every consumer re-renders on ANY cart change
@@ -402,6 +479,13 @@ const total = useCartStore(s => s.total);`,
           type: "text",
           content:
             "An **Error Boundary** catches errors thrown ==while rendering== its children and shows a fallback instead of a white screen. It does not catch errors in event handlers, async code (`setTimeout`, promises) or server rendering — use `try/catch` there.",
+        },
+        {
+          type: "list",
+          items: [
+            "In practice I use a library like `react-error-boundary`, so I don't write the class myself.",
+            "The fallback should help the user, with a retry button and a simple message.",
+          ],
         },
         {
           type: "code",
@@ -447,6 +531,13 @@ const total = useCartStore(s => s.total);`,
             "Download only what the current screen needs: ==lazy-load routes== with `React.lazy` + `Suspense`, then trim heavy libraries (find them with a bundle visualizer).",
         },
         {
+          type: "list",
+          items: [
+            "The pages most users never open, like admin or reports, are the first ones I split out.",
+            "I check the bundle size before and after, so I know it really helped.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `const Reports = lazy(() => import("./pages/Reports"));
@@ -483,6 +574,13 @@ const total = useCartStore(s => s.total);`,
           type: "text",
           content:
             "They mark an update as ==non-urgent==. React keeps urgent work (typing, clicking) instant and renders the heavy result in the background — and can interrupt it if the user keeps typing.",
+        },
+        {
+          type: "list",
+          items: [
+            "The difference from debounce: there's no fixed delay. React starts right away and stays interruptible.",
+            "`useTransition` also gives me an `isPending` flag, so I can show a small spinner.",
+          ],
         },
         {
           type: "code",
@@ -526,6 +624,13 @@ function onChange(e) {
           type: "text",
           content:
             "Return a value that updates only after the user has stopped changing it for `delay` ms. The key is the ==cleanup==: every new keystroke cancels the previous timer.",
+        },
+        {
+          type: "list",
+          items: [
+            "For a search box, 300 milliseconds or so usually feels right.",
+            "While coding, I'd say it out loud: without the debounce, every letter typed is one API call.",
+          ],
         },
         {
           type: "code",
@@ -573,6 +678,13 @@ useEffect(() => { search(debouncedQuery); }, [debouncedQuery]);`,
             "Test ==what the user sees and does==, not implementation details like state names or internal methods. Render, interact like a user, assert on visible output. Mock only the network boundary (MSW).",
         },
         {
+          type: "list",
+          items: [
+            "I find elements by role or label, the way a real user would.",
+            "If I refactor and the screen behaves the same, the tests should still pass.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `test("adds item to cart", async () => {
@@ -611,6 +723,13 @@ useEffect(() => { search(debouncedQuery); }, [debouncedQuery]);`,
           type: "text",
           content:
             "A **controlled** input keeps its value in React state (`value` + `onChange`), so every keystroke re-renders. An **uncontrolled** input keeps its value in the DOM and you read it when needed. For big forms, a library like ==React Hook Form== registers inputs with refs and avoids re-rendering the whole form per keystroke.",
+        },
+        {
+          type: "list",
+          items: [
+            "For a small form like login, controlled inputs are perfectly fine.",
+            "File inputs are always uncontrolled, because code can't set their value.",
+          ],
         },
         {
           type: "code",
@@ -658,6 +777,13 @@ const { register, handleSubmit, formState: { errors } } = useForm<Checkout>();
           type: "text",
           content:
             "A ref is a ==mutable box that survives re-renders and does not cause one when changed==. Use it for DOM nodes, timer ids, the previous value, or the latest callback — anything that must persist but should not trigger a render.",
+        },
+        {
+          type: "list",
+          items: [
+            "A common one is keeping the timer id, so I can clear it later.",
+            "I avoid reading or writing a ref during render. I do it in handlers or Effects.",
+          ],
         },
         {
           type: "code",
@@ -709,6 +835,13 @@ const inputRef = useRef<HTMLInputElement>(null);
           type: "text",
           content:
             "When state has ==several related fields or many ways to change==. A reducer puts every transition in one pure function that is easy to test; the component only says what happened (`dispatch`).",
+        },
+        {
+          type: "list",
+          items: [
+            "A checkout with loading, error and data is a good example: they change together.",
+            "It helps avoid impossible states, like showing a spinner and an error at once.",
+          ],
         },
         {
           type: "code",
@@ -767,6 +900,13 @@ dispatch({ type: "add", item });`,
             "`useEffect` runs ==after the browser paints==. `useLayoutEffect` runs after React updates the DOM but ==before the paint==, and blocks it. Use it only to measure or adjust layout before the user sees it (tooltip position, scroll restore); otherwise the screen flickers.",
         },
         {
+          type: "list",
+          items: [
+            "Ninety-nine times out of a hundred, `useEffect` is the one I want.",
+            "The classic sign is something appearing in one place and then jumping to another.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `function Tooltip({ anchor, children }) {
@@ -814,6 +954,13 @@ dispatch({ type: "add", item });`,
             "An effect is for syncing with something ==outside React== (network, timers, browser APIs). Don't use one to calculate a value from props or state, or to respond to a click. Extra effects mean extra renders and bugs.",
         },
         {
+          type: "list",
+          items: [
+            "For a full name, I just join first and last name while rendering.",
+            "If something happens because the user clicked, the code belongs in the click handler.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `// Bad: effect + extra state just to derive a value
@@ -858,6 +1005,13 @@ function onBuy() { api.buy(item); showToast("Added"); }`,
           type: "text",
           content:
             "A **Server Component** renders ==only on the server== and sends its output to the browser — its code never ships in the JavaScript bundle, and it can read the database directly. A **Client Component** (`\"use client\"`) is what you use for state, effects and event handlers.",
+        },
+        {
+          type: "list",
+          items: [
+            "You mostly meet them through a framework like Next.js.",
+            "I keep client components small and low in the tree, only where the user interacts.",
+          ],
         },
         {
           type: "code",
@@ -913,6 +1067,13 @@ export function AddToCart({ productId }) {
             "Render only what is on screen — ==windowing (virtualisation)==. A library such as `react-window` or TanStack Virtual keeps about 20 rows in the DOM and swaps them as you scroll. If the data comes from an API, pagination or infinite scroll is the alternative.",
         },
         {
+          type: "list",
+          items: [
+            "The real cost is thousands of DOM nodes, not the array in memory.",
+            "First I ask whether the user really needs 10,000 rows. Search or filters may be better.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `import { FixedSizeList } from "react-window";
@@ -954,6 +1115,13 @@ export function AddToCart({ productId }) {
           type: "text",
           content:
             "React ==escapes values== rendered in JSX (`{comment}`), so an injected `<script>` shows up as plain text. You can still create XSS with `dangerouslySetInnerHTML`, user-controlled `href` / `src` values such as `javascript:` URLs, and unsafe third-party HTML.",
+        },
+        {
+          type: "list",
+          items: [
+            "My simple rule: never trust text that came from a user, even from our own database.",
+            "If I really must show HTML, I clean it with a library like DOMPurify first.",
+          ],
         },
         {
           type: "code",
@@ -1002,6 +1170,13 @@ import DOMPurify from "dompurify";
           type: "text",
           content:
             "**Actions** let a form submit to a function (sync or async) while React tracks the pending state and errors for you. `useActionState` holds the result, `useFormStatus` reads pending state in child components, and `useOptimistic` ==shows the expected result instantly== and rolls back if the request fails.",
+        },
+        {
+          type: "list",
+          items: [
+            "It removes a lot of the loading and error `useState` code we used to write by hand.",
+            "Think of adding to cart: the badge goes up at once, and comes back down if the server says no.",
+          ],
         },
         {
           type: "code",
@@ -1060,6 +1235,13 @@ import DOMPurify from "dompurify";
             "Start with ==semantic HTML== (`button`, `label`, `nav`, real headings) — it gives keyboard and screen-reader support for free. Add ARIA only where HTML can't say it, manage focus for dialogs and route changes, and test with a keyboard and a screen reader.",
         },
         {
+          type: "list",
+          items: [
+            "My quick check is to put the mouse away and finish the task with Tab and Enter.",
+            "It's far cheaper to build it in from the start than to fix it after an audit.",
+          ],
+        },
+        {
           type: "code",
           language: "tsx",
           content: `// Wrong: a div pretending to be a button
@@ -1094,6 +1276,530 @@ import DOMPurify from "dompurify";
             "**Interviewer expectation:** Semantic HTML first, labels, focus management, and automated plus manual testing.",
         },
         { type: "link", href: "https://legacy.reactjs.org/docs/accessibility.html#semantic-html", label: "📖 React docs — Semantic HTML" },
+      ],
+    },
+    {
+      id: "react-profile-slow-page",
+      category: "React",
+      question: "Scenario: customers say typing in product search feels laggy. How do you find the cause and fix it?",
+      tags: ["React", "Performance", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "==Measure before changing anything==. Record the typing in the React DevTools Profiler, find which components re-render and which take longest, then fix that one thing.",
+        },
+        {
+          type: "list",
+          ordered: true,
+          items: [
+            "**Reproduce** on a slower device or with CPU throttling.",
+            "**Profile** a few keystrokes — look for long bars and re-renders where nothing changed.",
+            "**Fix the cause:** move state down, memoize the heavy list, virtualize long results, or mark the list update as non-urgent.",
+            "**Measure again** to prove it.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Before: every keystroke re-renders the heavy grid immediately
+<SearchBox value={query} onChange={setQuery} />
+<ProductGrid query={query} />
+
+// After: input stays instant, the grid catches up
+const deferredQuery = useDeferredValue(query);
+
+<SearchBox value={query} onChange={setQuery} />
+<ProductGrid query={deferredQuery} />  // ProductGrid is wrapped in memo()`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Find which checkout lane is actually slow before hiring more cashiers for every lane.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A method with numbers — profile, one fix, measure again. **Likely follow-up:** “Why not wrap everything in `useMemo`?” It costs memory and readability and often changes nothing.",
+        },
+        { type: "link", href: "https://legacy.reactjs.org/docs/optimizing-performance.html#profiling-components-with-the-devtools-profiler", label: "📖 React docs — DevTools Profiler" },
+      ],
+    },
+    {
+      id: "react-double-submit-order",
+      category: "React",
+      question: "Scenario: a shopper double-clicks “Place Order” and gets two orders. How do you prevent it?",
+      tags: ["React", "Forms", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Block the second submit in the UI **and** make the server ==ignore duplicates==. A disabled button alone is not enough: a retry or a refresh can still send the request again.",
+        },
+        {
+          type: "list",
+          items: [
+            "I also show “Placing order…”, so the shopper doesn't click again out of doubt.",
+            "The server side matters most, because money is involved.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `function CheckoutForm({ cartId }: { cartId: string }) {
+  const [, submit, isPending] = useActionState(
+    // same key twice -> the server returns the first order
+    async () => placeOrder(cartId, { idempotencyKey: cartId }),
+    null,
+  );
+
+  return (
+    <form action={submit}>
+      <button type="submit" disabled={isPending}>
+        {isPending ? 'Placing order…' : 'Place order'}
+      </button>
+    </form>
+  );
+}`,
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The card terminal locks while processing, and the bank still refuses the same transaction number twice.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** A pending state plus a server-side idempotency key. **Likely follow-up:** “Before React 19?” Keep an `isSubmitting` state, set it before the request and clear it after.",
+        },
+        { type: "link", href: "https://react.dev/reference/react-dom/hooks/useFormStatus#display-a-pending-state-during-form-submission", label: "📖 React docs — Pending state on submit" },
+      ],
+    },
+    {
+      id: "react-stale-ui-after-save",
+      category: "React",
+      question: "Scenario: after adding an item, the cart badge shows the old count until you refresh. Why, and how do you fix it?",
+      tags: ["React", "Data Fetching", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "The badge and the button are working from ==separate copies of the same server data==. After a successful change, mark the cached copy as stale so every screen that uses it refetches.",
+        },
+        {
+          type: "list",
+          items: [
+            "My first check is the Network tab: did the save work, and did anything refetch afterwards?",
+            "If the save returns the new cart, I can write it into the cache and skip an extra call.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `const queryClient = useQueryClient();
+
+const addItem = useMutation({
+  mutationFn: (sku: string) => api.addToCart(sku),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+});
+
+// Badge and cart page share one key, so both update
+const { data: cart } = useQuery({ queryKey: ['cart'], queryFn: api.getCart });`,
+        },
+        {
+          type: "text",
+          content:
+            "Without a query library, keep the cart in **one place** (lifted state, context or a store) instead of copying it into each component. For an instant feel, add an ==optimistic update== and roll it back on error.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The shelf label and the register price are two copies — change the price once, at the source, and refresh both.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Single source of truth, cache invalidation, optimistic UI with rollback. **Likely follow-up:** “What if someone does `cart.items.push(item)`?” React sees the same array and may not re-render.",
+        },
+        { type: "link", href: "https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations", label: "📖 TanStack Query — Invalidate after a change" },
+      ],
+    },
+    {
+      id: "react-infinite-render-loop",
+      category: "React",
+      question: "Scenario: the page freezes and the Network tab shows the same API called hundreds of times. What went wrong?",
+      tags: ["React", "Hooks", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "An Effect is probably ==changing something it depends on==. Each run sets state, the component re-renders, a dependency is a brand-new object, and the Effect runs again.",
+        },
+        {
+          type: "list",
+          items: [
+            "First I'd stop the damage and look at which state keeps changing.",
+            "The `exhaustive-deps` lint rule and a quick review usually catch this early.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Bug: filters is a new object on every render
+const filters = { store: storeId, inStock: true };
+useEffect(() => {
+  fetchProducts(filters).then(setProducts);
+}, [filters]);
+
+// Fix: build it inside, depend on the plain value
+useEffect(() => {
+  fetchProducts({ store: storeId, inStock: true }).then(setProducts);
+}, [storeId]);`,
+        },
+        {
+          type: "text",
+          content:
+            "Other usual causes: no dependency array at all, or calling `setState` straight in the component body (that one throws ==Too many re-renders==).",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A restock alert that places a restock, which raises the same alert again.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Explain reference equality and how you confirm the loop (Network tab, Profiler). **Likely follow-up:** “Why not just remove it from the array?” The Effect would then use stale values.",
+        },
+        { type: "link", href: "https://react.dev/reference/react/useEffect#my-effect-keeps-re-running-in-an-infinite-cycle", label: "📖 React docs — Effect infinite loop" },
+      ],
+    },
+    {
+      id: "react-live-price-cleanup",
+      category: "React",
+      question: "Scenario: after browsing many products the app gets slower and shows another product's live price. Why?",
+      tags: ["React", "Memory Leaks", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Each visit opens a new subscription and ==never closes the old one==. Old listeners keep running and keep writing into state. Return a cleanup function from the Effect.",
+        },
+        {
+          type: "list",
+          items: [
+            "The clue is that it gets worse the longer the tab stays open.",
+            "I'd open and close the page a few times and check that only one connection is alive.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `useEffect(() => {
+  const socket = new WebSocket('wss://prices.example.com/' + productId);
+  socket.onmessage = e => setPrice(JSON.parse(e.data).price);
+
+  return () => socket.close();   // on product change and on unmount
+}, [productId]);`,
+        },
+        {
+          type: "text",
+          content:
+            "The same applies to `setInterval`, event listeners and observers. ==Strict Mode== runs Effects twice in development exactly to expose a missing cleanup.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** Leaving every aisle's radio on as you walk through the store — soon you can't hear the right one.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Cleanup for every subscription and a way to prove the leak (count open sockets, DevTools Memory). **Likely follow-up:** “Where should this live?” A custom `useLivePrice(productId)` Hook.",
+        },
+        { type: "link", href: "https://react.dev/learn/synchronizing-with-effects#step-3-add-cleanup-if-needed", label: "📖 React docs — Effect cleanup" },
+      ],
+    },
+    {
+      id: "react-previous-customer-form",
+      category: "React",
+      question: "Scenario: an agent switches to another customer, but the notes box still shows the previous customer's text. Fix it.",
+      tags: ["React", "State", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "React keeps state while the ==same component stays in the same place==, even if its props change. Give it a `key` that identifies the customer, and React creates a fresh one.",
+        },
+        {
+          type: "list",
+          items: [
+            "This is risky in real life: an agent could save a note on the wrong account.",
+            "The same `key` trick works for chat windows, edit drawers and step forms.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Bug: the draft note survives when the customer changes
+<NoteForm customer={selected} />
+
+// Fix: new key = new, empty state
+<NoteForm key={selected.id} customer={selected} />`,
+        },
+        {
+          type: "text",
+          content:
+            "Avoid “resetting” with a `useEffect` that clears the fields — it paints the old text first, and you must remember every new field.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A new customer gets a blank form, not the last one with a new name written on top.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** State is tied to the position in the tree; `key` resets it. **Likely follow-up:** “Keep a draft per customer?” Store drafts by customer id in the parent.",
+        },
+        { type: "link", href: "https://react.dev/learn/preserving-and-resetting-state#resetting-a-form-with-a-key", label: "📖 React docs — Reset a form with a key" },
+      ],
+    },
+    {
+      id: "react-modal-clipped-portal",
+      category: "React",
+      question: "Scenario: your modal is cut off inside a product card and sits behind the header, even with `z-index: 9999`. Why?",
+      tags: ["React", "Portals", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "A parent with `overflow: hidden`, `transform` or its own stacking context traps the child — no `z-index` gets it out. Render the modal ==outside that box with a portal==.",
+        },
+        {
+          type: "list",
+          items: [
+            "Raising the z-index again and again is the sign you're fixing the wrong thing.",
+            "I'd inspect the parents in DevTools to find the one that's clipping it.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `import { createPortal } from 'react-dom';
+
+function Modal({ onClose, children }: ModalProps) {
+  return createPortal(
+    <div className="overlay" onClick={onClose}>
+      <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}`,
+        },
+        {
+          type: "text",
+          content:
+            "It moves in the DOM only: context and event bubbling still follow the ==React tree==. In a real product also trap focus, close on Escape and return focus — or use `<dialog>` or a tested library.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A store announcement goes over the main speaker, not from inside a fitting room.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Stacking contexts, portals and accessibility. **Likely follow-up:** “Why does a click in the modal trigger the card's `onClick`?” Events bubble through the React tree, not the DOM.",
+        },
+        { type: "link", href: "https://react.dev/reference/react-dom/createPortal#rendering-a-modal-dialog-with-a-portal", label: "📖 React docs — Modal with a portal" },
+      ],
+    },
+    {
+      id: "react-filters-in-url",
+      category: "React",
+      question: "Scenario: shoppers set filters, then refresh or share the link and everything resets. How would you design it?",
+      tags: ["React", "Routing", "Scenario"],
+      difficulty: "Medium",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Filters that must survive a refresh belong ==in the URL, not in `useState`==. The URL becomes the single source of truth: shareable, bookmarkable, and the Back button works.",
+        },
+        {
+          type: "list",
+          items: [
+            "It also helps support: a customer sends the link and we see exactly what they saw.",
+            "I read the URL safely, and fall back to a default if someone types a wrong value.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `const [params, setParams] = useSearchParams();   // react-router
+const category = params.get('category') ?? 'all';
+
+function selectCategory(value: string) {
+  setParams(prev => {
+    prev.set('category', value);
+    prev.delete('page');          // a new filter starts at page 1
+    return prev;
+  });
+}
+
+useQuery({ queryKey: ['products', category], queryFn: () => getProducts(category) });`,
+        },
+        {
+          type: "text",
+          content:
+            "Keep it to small, safe values — ==never tokens or personal data==, because URLs end up in history and logs. For a search box, debounce and use `replace` so each letter is not a history entry.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** An aisle number you can text to a friend, instead of “walk the way I walked”.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Choosing where state lives — URL, local, server cache or global store. **Likely follow-up:** “A half-typed form?” Local state or a saved draft, not the URL.",
+        },
+        { type: "link", href: "https://reactrouter.com/api/hooks/useSearchParams", label: "📖 React Router — useSearchParams" },
+      ],
+    },
+    {
+      id: "react-hydration-mismatch",
+      category: "React",
+      question: "Scenario: your server-rendered page logs “Hydration failed” and the store name flickers. Why, and how do you fix it?",
+      tags: ["React", "SSR", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Hydration expects the browser's first render to ==match the server's HTML exactly==. Anything that differs breaks it: `Date.now()`, `Math.random()`, time zones, `window` or `localStorage`.",
+        },
+        {
+          type: "list",
+          items: [
+            "The server sends ready HTML, then React attaches the click handlers to it in the browser.",
+            "It often shows up only in production or for some users, because their time zone differs.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Bug: the server has no localStorage, the browser does
+const saved = typeof window !== 'undefined' ? localStorage.getItem('store') : null;
+
+// Fix: same first render on both sides, then update
+const [store, setStore] = useState<string | null>(null);
+useEffect(() => {
+  setStore(localStorage.getItem('store'));
+}, []);
+
+return <p>{store ?? 'Choose your store'}</p>;`,
+        },
+        {
+          type: "text",
+          content:
+            "Other fixes: let the server know the value (a cookie), format dates with a fixed time zone, or use `suppressHydrationWarning` only on one harmless text such as a timestamp.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** The shelf tag printed last night must match the till this morning, or someone has to stop and re-check.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Know what hydration is, name real causes, don't just silence the warning. **Likely follow-up:** “Any other cause?” Invalid HTML, such as a `<div>` inside a `<p>`.",
+        },
+        { type: "link", href: "https://react.dev/reference/react-dom/client/hydrateRoot#handling-different-client-and-server-content", label: "📖 React docs — Client vs server content" },
+      ],
+    },
+    {
+      id: "react-white-screen-after-deploy",
+      category: "React",
+      question: "Scenario: right after a deployment, people who had the app open click a menu and get a white screen. What happened?",
+      tags: ["React", "Deployment", "Scenario"],
+      difficulty: "Hard",
+      answer: [
+        {
+          type: "text",
+          content:
+            "Their old page asks for a ==lazy-loaded file that no longer exists== — the new build renamed it. The import fails, and with no Error Boundary the whole app unmounts.",
+        },
+        {
+          type: "list",
+          items: [
+            "The clue is timing: errors spike just after a release, and a refresh fixes it.",
+            "I'd never leave users on a blank page; a short “please refresh” message is enough.",
+          ],
+        },
+        {
+          type: "code",
+          language: "tsx",
+          content: `// Vite fires this when a lazy chunk fails to load
+window.addEventListener('vite:preloadError', () => {
+  if (!sessionStorage.getItem('reloaded')) {   // avoid a reload loop
+    sessionStorage.setItem('reloaded', '1');
+    window.location.reload();                  // gets the new index.html
+  }
+});
+
+<ErrorBoundary fallback={<p>A new version is available. Please refresh.</p>}>
+  <Suspense fallback={<Spinner />}>
+    <Reports />
+  </Suspense>
+</ErrorBoundary>`,
+        },
+        {
+          type: "text",
+          content:
+            "On the server side, serve `index.html` with ==no-cache== and keep the previous build's files for a while.",
+        },
+        {
+          type: "callout",
+          variant: "tip",
+          content:
+            "**Analogy:** A shopper holding last week's store map walks to an aisle that has been moved.",
+        },
+        {
+          type: "callout",
+          variant: "info",
+          content:
+            "**Interviewer expectation:** Connect code splitting, caching and deployment, and show a recovery path. **Likely follow-up:** “How would you know it happens?” Error monitoring tagged with the release version.",
+        },
+        { type: "link", href: "https://vite.dev/guide/build#load-error-handling", label: "📖 Vite docs — Load error handling" },
       ],
     },
 
