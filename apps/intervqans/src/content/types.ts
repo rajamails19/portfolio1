@@ -8,7 +8,7 @@
  *   [label](url)    → external link
  */
 export type Block =
-  | { type: "text"; content: string }
+  | { type: "text"; content: string; indent?: boolean }
   | { type: "heading"; content: string }
   | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "code"; language: string; content: string }

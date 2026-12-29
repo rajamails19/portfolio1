@@ -54,26 +54,22 @@ export const qansChaatSection: Section = {
       tags: ["Playwright", "Browser Context"],
       difficulty: "Medium",
       answer: [
-        { type: "heading", content: "Page vs BrowserContext in Playwright" },
-        {
-          type: "heading",
-          content: "BrowserContext = An isolated browser session (like an incognito window)",
-        },
         {
           type: "list",
           items: [
-            "Contains cookies, storage, permissions, cache",
-            "Can have multiple pages/tabs within it",
-            "Isolated from other contexts (separate sessions)",
+            "**BrowserContext:** An isolated incognito-like session with its own cookies, storage, and cache.",
+            "**Page:** A single tab inside a context where you interact with the web app.",
+            "**Sharing:** Multiple pages in one context share the same login/session; separate contexts don't.",
+            "**Speed:** Each test gets a fresh context instead of launching a whole new browser.",
           ],
         },
-        { type: "heading", content: "Page = A single tab/window within a context" },
+        { type: "text", indent: true, content: "**Analogy:** `BrowserContext` is an incognito window; `Page` is a tab inside it." },
+        { type: "text", indent: true, content: "**One-liner:** `BrowserContext` owns the session; `Page` owns the tab." },
         {
-          type: "list",
-          items: [
-            "Where you actually interact with web content",
-            "Multiple pages can exist in one context (sharing session state)",
-          ],
+          type: "text",
+          indent: true,
+          content:
+            "**Why interviewers ask:** To check if you know how to keep tests isolated (no shared cookies/flakiness) and fast.",
         },
         { type: "link", href: "https://playwright.dev/docs/pages#pages", label: "📖 Playwright docs — Pages in a context" },
       ],

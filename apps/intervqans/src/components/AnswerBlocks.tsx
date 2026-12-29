@@ -82,7 +82,7 @@ function renderBlock(b: Block, i: number): React.ReactNode {
       );
     case "text":
       return (
-        <p key={i} className="my-3 max-w-[90ch]">
+        <p key={i} className={`max-w-[90ch] ${b.indent ? "mt-6 mb-4 pl-6 sm:pl-12" : "my-3"}`}>
           {renderInline(b.content)}
         </p>
       );
