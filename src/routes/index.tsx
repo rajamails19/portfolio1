@@ -797,9 +797,9 @@ export function LocalStartButton({
   projectName: string;
   dark?: boolean;
 }) {
-  const [state, setState] = useState<"idle" | "starting" | "unavailable">(
-    "idle",
-  );
+  const [state, setState] = useState<
+    "idle" | "starting" | "unavailable" | "denied"
+  >("idle");
 
   const startLocal = async (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -807,17 +807,36 @@ export function LocalStartButton({
     setState("starting");
     const appTab = window.open("about:blank", "_blank");
 
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 1400);
+    const healthController = new AbortController();
+    const healthTimeout = window.setTimeout(
+      () => healthController.abort(),
+      900,
+    );
+    let startTimeout: number | undefined;
     try {
+      const health = await fetch("http://localhost:8099/health", {
+        signal: healthController.signal,
+      });
+      if (!health.ok) throw new Error("Unavailable");
+
+      const password = window.prompt("Enter local launch password");
+      if (password === null) {
+        appTab?.close();
+        setState("idle");
+        return;
+      }
+
+      const controller = new AbortController();
+      startTimeout = window.setTimeout(() => controller.abort(), 1400);
       const response = await fetch(
-        `http://localhost:8099/start?project=${encodeURIComponent(projectName)}`,
+        `http://localhost:8099/start?project=${encodeURIComponent(projectName)}&password=${encodeURIComponent(password)}`,
         { signal: controller.signal },
       );
       const result = (await response.json()) as {
         ok?: boolean;
         url?: string;
       };
+      if (response.status === 401) throw new Error("Wrong password");
       if (!response.ok || !result.ok || !result.url) throw new Error("Unavailable");
       if (appTab) {
         appTab.location.href = result.url;
@@ -825,20 +844,29 @@ export function LocalStartButton({
         window.location.href = result.url;
       }
       setState("idle");
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message === "Wrong password") {
+        appTab?.close();
+        setState("denied");
+        window.setTimeout(() => setState("idle"), 2200);
+        return;
+      }
       // No localhost helper means this is probably a phone or another laptop.
       // Leave the dashboard usable and do not show a noisy browser error.
       appTab?.close();
       setState("unavailable");
       window.setTimeout(() => setState("idle"), 2200);
     } finally {
-      window.clearTimeout(timeout);
+      window.clearTimeout(healthTimeout);
+      if (startTimeout !== undefined) window.clearTimeout(startTimeout);
     }
   };
 
   const label =
     state === "starting"
       ? "Starting…"
+      : state === "denied"
+        ? "Wrong password"
       : state === "unavailable"
         ? "Laptop only"
         : "Start local";

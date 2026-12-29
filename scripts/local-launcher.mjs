@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT ?? 8099);
+const launchPassword = process.env.LOCAL_LAUNCH_PASSWORD ?? "4488raja";
 
 // Keep this allow-list explicit. The browser can request a project by name, but
 // it can never send an arbitrary shell command to the laptop.
@@ -100,6 +101,9 @@ http.createServer((req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${port}`);
   if (url.pathname === "/health") return json(res, 200, { ok: true });
   if (url.pathname === "/start") {
+    if (url.searchParams.get("password") !== launchPassword) {
+      return json(res, 401, { ok: false, error: "Wrong password" });
+    }
     const result = start(url.searchParams.get("project") ?? "");
     return json(res, result.ok ? 200 : 404, result);
   }

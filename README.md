@@ -37,6 +37,10 @@ The `Start local` buttons on project cards call this helper through
 open its local URL. On Vercel, a phone, or another laptop without the helper,
 the button quietly stays unavailable.
 
+When the helper is running, a Start local click asks for the local launch
+password (`4488raja` by default) before starting the allow-listed project. You
+can override it for this laptop with `LOCAL_LAUNCH_PASSWORD`.
+
 Tab assignments are synchronized through the root Supabase project without a
 sign-in. Browser storage remains as a fallback when Supabase is unavailable.
 
