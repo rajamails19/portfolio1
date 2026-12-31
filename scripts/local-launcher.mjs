@@ -69,6 +69,7 @@ function json(res, statusCode, payload) {
   res.writeHead(statusCode, {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Private-Network": "true",
     "Cache-Control": "no-store",
     "Content-Type": "application/json",
   });
@@ -106,6 +107,11 @@ async function start(projectName) {
       : { ok: false, error: "The app did not respond on its local port." };
   }
 
+  // Already started some other way: just open it, don't launch a second copy.
+  if (await waitForServer(config.port, 600)) {
+    return { ok: true, alreadyRunning: true, url: `http://localhost:${config.port}` };
+  }
+
   const command = ["run", config.script ?? "dev"];
   if (config.portArgs) {
     command.push("--", ...config.portArgs, String(config.port));
@@ -120,7 +126,7 @@ async function start(projectName) {
   return { ok: true, started: true, url: `http://localhost:${config.port}` };
 }
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") return json(res, 204, {});
   const url = new URL(req.url ?? "/", `http://localhost:${port}`);
   if (url.pathname === "/health") return json(res, 200, { ok: true });
@@ -134,6 +140,13 @@ http.createServer(async (req, res) => {
     return json(res, result.ok ? 200 : 404, result);
   }
   return json(res, 404, { ok: false, error: "Not found" });
-}).listen(port, "127.0.0.1", () => {
+});
+
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE") process.exit(0); // another copy is already serving
+  throw error;
+});
+
+server.listen(port, "127.0.0.1", () => {
   console.log(`Portfolio local launcher ready at http://localhost:${port}`);
 });

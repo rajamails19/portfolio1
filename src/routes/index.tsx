@@ -810,7 +810,8 @@ export function LocalStartButton({
     const healthController = new AbortController();
     const healthTimeout = window.setTimeout(
       () => healthController.abort(),
-      900,
+      // Long enough to answer Chrome's "access devices on your local network" prompt.
+      20000,
     );
     let startTimeout: number | undefined;
     try {
@@ -841,9 +842,12 @@ export function LocalStartButton({
       const result = (await response.json()) as {
         ok?: boolean;
         url?: string;
+        error?: string;
       };
       if (response.status === 401) throw new Error("Wrong password");
-      if (!response.ok || !result.ok || !result.url) throw new Error("Unavailable");
+      if (!response.ok || !result.ok || !result.url) {
+        throw new Error(result.error ?? "The app did not start.");
+      }
       if (appTab) {
         appTab.location.href = result.url;
       } else {
@@ -857,11 +861,19 @@ export function LocalStartButton({
         window.setTimeout(() => setState("idle"), 2200);
         return;
       }
-      // No localhost helper means this is probably a phone or another laptop.
-      // Leave the dashboard usable and do not show a noisy browser error.
       appTab?.close();
       setState("unavailable");
       window.setTimeout(() => setState("idle"), 2200);
+      // fetch() throws TypeError/AbortError when the helper can't be reached.
+      const unreachable =
+        !(error instanceof Error) ||
+        error.name === "TypeError" ||
+        error.name === "AbortError";
+      window.alert(
+        unreachable
+          ? "Can't reach the helper on this laptop. In the portfolio folder run: npm run local-launcher"
+          : `${projectName}: ${error.message}`,
+      );
     } finally {
       window.clearTimeout(healthTimeout);
       if (startTimeout !== undefined) window.clearTimeout(startTimeout);
@@ -874,7 +886,7 @@ export function LocalStartButton({
       : state === "denied"
         ? "Wrong password"
       : state === "unavailable"
-        ? "Laptop only"
+        ? "Not started"
         : "Start local";
 
   return (

@@ -1,4 +1,5 @@
 import path from "path";
+import { spawn } from "child_process";
 import { defineConfig, loadEnv } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -6,6 +7,20 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { componentTagger } from "lovable-tagger";
+
+// "Start local" buttons need the helper on :8099, so it starts with the dev server.
+function localLauncher() {
+  return {
+    name: "local-launcher",
+    apply: "serve" as const,
+    configureServer() {
+      spawn("node", [path.resolve(__dirname, "scripts/local-launcher.mjs")], {
+        stdio: "inherit",
+        env: { ...process.env, PORT: "8099" },
+      });
+    },
+  };
+}
 
 function devClientErrorLogger() {
   const VIRTUAL_ID = "virtual:dev-client-error-handler";
@@ -190,6 +205,7 @@ export default defineConfig(({ command, mode }) => {
       tsConfigPaths({
         projects: ["./tsconfig.json"],
       }),
+      localLauncher(),
       devClientErrorLogger(),
       devServerFnErrorLogger(),
       ...(useCloudflare
