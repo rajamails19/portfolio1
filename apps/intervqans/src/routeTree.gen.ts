@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CertificationsRouteImport } from './routes/certifications'
+import { Route as CodeConceptsRouteImport } from './routes/code-concepts'
 import { Route as ConceptsRouteImport } from './routes/concepts'
 import { Route as CopyConceptsRouteImport } from './routes/copy-concepts'
 import { Route as FavoritesRouteImport } from './routes/favorites'
@@ -35,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const CertificationsRoute = CertificationsRouteImport.update({
   id: '/certifications',
   path: '/certifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CodeConceptsRoute = CodeConceptsRouteImport.update({
+  id: '/code-concepts',
+  path: '/code-concepts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConceptsRoute = ConceptsRouteImport.update({
@@ -116,6 +122,7 @@ const TheoryRoute = TheoryRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/certifications': typeof CertificationsRoute
+  '/code-concepts': typeof CodeConceptsRoute
   '/concepts': typeof ConceptsRoute
   '/copy-concepts': typeof CopyConceptsRoute
   '/favorites': typeof FavoritesRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/certifications': typeof CertificationsRoute
+  '/code-concepts': typeof CodeConceptsRoute
   '/concepts': typeof ConceptsRoute
   '/copy-concepts': typeof CopyConceptsRoute
   '/favorites': typeof FavoritesRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/certifications': typeof CertificationsRoute
+  '/code-concepts': typeof CodeConceptsRoute
   '/concepts': typeof ConceptsRoute
   '/copy-concepts': typeof CopyConceptsRoute
   '/favorites': typeof FavoritesRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/certifications'
+    | '/code-concepts'
     | '/concepts'
     | '/copy-concepts'
     | '/favorites'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/certifications'
+    | '/code-concepts'
     | '/concepts'
     | '/copy-concepts'
     | '/favorites'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/certifications'
+    | '/code-concepts'
     | '/concepts'
     | '/copy-concepts'
     | '/favorites'
@@ -234,6 +246,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CertificationsRoute: typeof CertificationsRoute
+  CodeConceptsRoute: typeof CodeConceptsRoute
   ConceptsRoute: typeof ConceptsRoute
   CopyConceptsRoute: typeof CopyConceptsRoute
   FavoritesRoute: typeof FavoritesRoute
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/certifications'
       fullPath: '/certifications'
       preLoaderRoute: typeof CertificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/code-concepts': {
+      id: '/code-concepts'
+      path: '/code-concepts'
+      fullPath: '/code-concepts'
+      preLoaderRoute: typeof CodeConceptsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/concepts': {
@@ -378,6 +398,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CertificationsRoute: CertificationsRoute,
+  CodeConceptsRoute: CodeConceptsRoute,
   ConceptsRoute: ConceptsRoute,
   CopyConceptsRoute: CopyConceptsRoute,
   FavoritesRoute: FavoritesRoute,

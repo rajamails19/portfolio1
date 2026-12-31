@@ -99,6 +99,17 @@ export const themes: Record<ThemeKey, ThemeDef> = {
           quote: "Before you build anything, understand what you're actually building on top of.",
         },
       },
+      "code-concepts": {
+        title: "Code-Concepts-Understand",
+        tagline: "Real code behind the theory, one topic at a time.",
+        emoji: "🧩",
+        mascot: {
+          name: "The Engineer",
+          title: "From theory to running code",
+          image: coder,
+          quote: "Theory tells you why. Code shows you how.",
+        },
+      },
       concepts: {
         title: "80-20 Concepts Rule",
         tagline: "The few concepts that carry most of the weight.",

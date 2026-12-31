@@ -20,6 +20,7 @@ import {
   Link2,
   Images,
   Gem,
+  Braces,
 } from "lucide-react";
 import { termTiles } from "@/content/terms";
 import { conceptCount } from "@/content/concepts-8020";
@@ -27,6 +28,7 @@ import { conceptCount as conceptCopyCount } from "@/content/concepts-8020-copy";
 import { handyLinks } from "@/content/handy-links";
 import { quickImages } from "@/content/quick-images";
 import { handPicked } from "@/content/hand-picked";
+import { codeConcepts } from "@/content/code-concepts";
 import { useTheoryFavorites } from "@/hooks/use-theory-favorites";
 import { useRandomInputs } from "@/hooks/use-random-inputs";
 
@@ -130,6 +132,12 @@ const THEORY_CHAPTERS_BY_TOPIC: Record<string, Record<string, Chapter[]>> = {
 // Noir-only entries that sit above the main sections.
 const NOIR_EXTRA_NAV = [
   { slug: "picks", to: "/picks", Icon: Gem, count: handPicked.length },
+  {
+    slug: "code-concepts",
+    to: "/code-concepts",
+    Icon: Braces,
+    count: codeConcepts.length,
+  },
   { slug: "concepts", to: "/concepts", Icon: Target, count: conceptCount },
   { slug: "concepts-copy", to: "/copy-concepts", Icon: Target, count: conceptCopyCount },
   { slug: "links", to: "/links", Icon: Link2, count: handyLinks.length },
@@ -195,6 +203,101 @@ export function SideNav() {
     return () => observer.disconnect();
   }, [isTheory, chapters]);
 
+  const sectionLink = (s: (typeof sections)[number], index: number) => {
+    const Icon = icons[s.slug] ?? Sparkles;
+    const to = `/${s.slug}` as const;
+    const active = location.pathname.startsWith(to);
+    const meta = theme.sections[s.slug];
+    return (
+      <Fragment key={s.slug}>
+        <Link
+          to={to}
+          className={[
+            "group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all",
+            active
+              ? "bg-gradient-to-r from-gold/90 to-ember/80 text-primary-foreground shadow-glow"
+              : "text-foreground/85 hover:bg-white/5 hover:text-foreground",
+          ].join(" ")}
+        >
+          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl ring-1 ring-gold/30">
+            <img
+              src={meta.mascot.image}
+              alt=""
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </span>
+          <span className="flex flex-1 flex-col leading-tight">
+            <span className="flex items-center gap-1.5">
+              <Icon className="h-3.5 w-3.5 opacity-80" />
+              {meta.title}
+            </span>
+            <span
+              className={[
+                "text-[10px] uppercase tracking-wider",
+                active ? "text-primary-foreground/80" : "text-muted-foreground",
+              ].join(" ")}
+            >
+              {meta.mascot.name}
+            </span>
+          </span>
+          <span
+            className={[
+              "rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums",
+              active ? "bg-black/25 text-primary-foreground" : "bg-white/5 text-foreground/70",
+            ].join(" ")}
+          >
+            {s.items.length}
+          </span>
+        </Link>
+        {index === 0 && themeKey === "noir" && (
+          <Link
+            key="terms"
+            to="/terms"
+            className={[
+              "group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all",
+              isTerms
+                ? "bg-gradient-to-r from-gold/90 to-ember/80 text-primary-foreground shadow-glow"
+                : "text-foreground/85 hover:bg-white/5 hover:text-foreground",
+            ].join(" ")}
+          >
+            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl ring-1 ring-gold/30">
+              <img
+                src={theme.sections.terms.mascot.image}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </span>
+            <span className="flex flex-1 flex-col leading-tight">
+              <span className="flex items-center gap-1.5">
+                <BookText className="h-3.5 w-3.5 opacity-80" />
+                {theme.sections.terms.title}
+              </span>
+              <span
+                className={[
+                  "text-[10px] uppercase tracking-wider",
+                  isTerms ? "text-primary-foreground/80" : "text-muted-foreground",
+                ].join(" ")}
+              >
+                {theme.sections.terms.mascot.name}
+              </span>
+            </span>
+            <span
+              className={[
+                "rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums",
+                isTerms ? "bg-black/25 text-primary-foreground" : "bg-white/5 text-foreground/70",
+              ].join(" ")}
+            >
+              {termTiles.length}
+            </span>
+          </Link>
+        )}
+      </Fragment>
+    );
+  };
+  const qans = sections.find((s) => s.slug === "qans");
+
   return (
     <aside className="flex w-72 shrink-0 flex-col gap-5 p-6">
       <Link to="/" className="group flex items-center gap-3">
@@ -217,7 +320,7 @@ export function SideNav() {
           NOIR_EXTRA_NAV.map(({ slug, to, Icon, count }) => {
             const active = extraActive === slug;
             const meta = theme.sections[slug];
-            return (
+            const link = (
               <Link
                 key={slug}
                 to={to}
@@ -262,104 +365,18 @@ export function SideNav() {
                 </span>
               </Link>
             );
+            if (slug !== "picks" || !qans) return link;
+            return (
+              <Fragment key={slug}>
+                {link}
+                {sectionLink(qans, sections.indexOf(qans))}
+              </Fragment>
+            );
           })}
-        {sections.map((s, index) => {
-          const Icon = icons[s.slug] ?? Sparkles;
-          const to = `/${s.slug}` as const;
-          const active = location.pathname.startsWith(to);
-          const meta = theme.sections[s.slug];
-          return (
-            <Fragment key={s.slug}>
-              <Link
-                to={to}
-                className={[
-                  "group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all",
-                  active
-                    ? "bg-gradient-to-r from-gold/90 to-ember/80 text-primary-foreground shadow-glow"
-                    : "text-foreground/85 hover:bg-white/5 hover:text-foreground",
-                ].join(" ")}
-              >
-                <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl ring-1 ring-gold/30">
-                  <img
-                    src={meta.mascot.image}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                </span>
-                <span className="flex flex-1 flex-col leading-tight">
-                  <span className="flex items-center gap-1.5">
-                    <Icon className="h-3.5 w-3.5 opacity-80" />
-                    {meta.title}
-                  </span>
-                  <span
-                    className={[
-                      "text-[10px] uppercase tracking-wider",
-                      active ? "text-primary-foreground/80" : "text-muted-foreground",
-                    ].join(" ")}
-                  >
-                    {meta.mascot.name}
-                  </span>
-                </span>
-                <span
-                  className={[
-                    "rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums",
-                    active
-                      ? "bg-black/25 text-primary-foreground"
-                      : "bg-white/5 text-foreground/70",
-                  ].join(" ")}
-                >
-                  {s.items.length}
-                </span>
-              </Link>
-              {index === 0 && themeKey === "noir" && (
-                <Link
-                  key="terms"
-                  to="/terms"
-                  className={[
-                    "group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium transition-all",
-                    isTerms
-                      ? "bg-gradient-to-r from-gold/90 to-ember/80 text-primary-foreground shadow-glow"
-                      : "text-foreground/85 hover:bg-white/5 hover:text-foreground",
-                  ].join(" ")}
-                >
-                  <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl ring-1 ring-gold/30">
-                    <img
-                      src={theme.sections.terms.mascot.image}
-                      alt=""
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  </span>
-                  <span className="flex flex-1 flex-col leading-tight">
-                    <span className="flex items-center gap-1.5">
-                      <BookText className="h-3.5 w-3.5 opacity-80" />
-                      {theme.sections.terms.title}
-                    </span>
-                    <span
-                      className={[
-                        "text-[10px] uppercase tracking-wider",
-                        isTerms ? "text-primary-foreground/80" : "text-muted-foreground",
-                      ].join(" ")}
-                    >
-                      {theme.sections.terms.mascot.name}
-                    </span>
-                  </span>
-                  <span
-                    className={[
-                      "rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums",
-                      isTerms
-                        ? "bg-black/25 text-primary-foreground"
-                        : "bg-white/5 text-foreground/70",
-                    ].join(" ")}
-                  >
-                    {termTiles.length}
-                  </span>
-                </Link>
-              )}
-            </Fragment>
-          );
-        })}
+        {sections.map((s, index) =>
+          // In noir, Q & Answers is already shown in 2nd place above.
+          themeKey === "noir" && s.slug === "qans" ? null : sectionLink(s, index),
+        )}
         {favoritesEnabled && (
           <Link
             to="/favorites"

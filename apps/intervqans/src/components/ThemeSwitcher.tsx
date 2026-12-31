@@ -11,6 +11,7 @@ const RESTRICTED_PATHS: Partial<Record<string, ThemeKey[]>> = {
   "/story": ["noir"],
   "/inputs": ["noir"],
   "/certifications": ["noir"],
+  "/code-concepts": ["noir"],
 };
 
 export function ThemeSwitcher() {
