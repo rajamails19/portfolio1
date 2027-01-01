@@ -1,0 +1,4 @@
+   model  train %  test %  gap
+Underfit     71.4    71.1  0.3
+Good fit     87.4    85.6  1.8
+ Overfit    100.0    75.6 24.4
