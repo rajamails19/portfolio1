@@ -15,6 +15,7 @@ import { Route as CodeConceptsRouteImport } from './routes/code-concepts'
 import { Route as ConceptsRouteImport } from './routes/concepts'
 import { Route as CopyConceptsRouteImport } from './routes/copy-concepts'
 import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as FriendsTalkRouteImport } from './routes/friends-talk'
 import { Route as ImagesRouteImport } from './routes/images'
 import { Route as InputsRouteImport } from './routes/inputs'
 import { Route as LinksRouteImport } from './routes/links'
@@ -56,6 +57,11 @@ const CopyConceptsRoute = CopyConceptsRouteImport.update({
 const FavoritesRoute = FavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsTalkRoute = FriendsTalkRouteImport.update({
+  id: '/friends-talk',
+  path: '/friends-talk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImagesRoute = ImagesRouteImport.update({
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/concepts': typeof ConceptsRoute
   '/copy-concepts': typeof CopyConceptsRoute
   '/favorites': typeof FavoritesRoute
+  '/friends-talk': typeof FriendsTalkRoute
   '/images': typeof ImagesRoute
   '/inputs': typeof InputsRoute
   '/links': typeof LinksRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/concepts': typeof ConceptsRoute
   '/copy-concepts': typeof CopyConceptsRoute
   '/favorites': typeof FavoritesRoute
+  '/friends-talk': typeof FriendsTalkRoute
   '/images': typeof ImagesRoute
   '/inputs': typeof InputsRoute
   '/links': typeof LinksRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/concepts': typeof ConceptsRoute
   '/copy-concepts': typeof CopyConceptsRoute
   '/favorites': typeof FavoritesRoute
+  '/friends-talk': typeof FriendsTalkRoute
   '/images': typeof ImagesRoute
   '/inputs': typeof InputsRoute
   '/links': typeof LinksRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/concepts'
     | '/copy-concepts'
     | '/favorites'
+    | '/friends-talk'
     | '/images'
     | '/inputs'
     | '/links'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/concepts'
     | '/copy-concepts'
     | '/favorites'
+    | '/friends-talk'
     | '/images'
     | '/inputs'
     | '/links'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/concepts'
     | '/copy-concepts'
     | '/favorites'
+    | '/friends-talk'
     | '/images'
     | '/inputs'
     | '/links'
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   ConceptsRoute: typeof ConceptsRoute
   CopyConceptsRoute: typeof CopyConceptsRoute
   FavoritesRoute: typeof FavoritesRoute
+  FriendsTalkRoute: typeof FriendsTalkRoute
   ImagesRoute: typeof ImagesRoute
   InputsRoute: typeof InputsRoute
   LinksRoute: typeof LinksRoute
@@ -306,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends-talk': {
+      id: '/friends-talk'
+      path: '/friends-talk'
+      fullPath: '/friends-talk'
+      preLoaderRoute: typeof FriendsTalkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/images': {
@@ -402,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConceptsRoute: ConceptsRoute,
   CopyConceptsRoute: CopyConceptsRoute,
   FavoritesRoute: FavoritesRoute,
+  FriendsTalkRoute: FriendsTalkRoute,
   ImagesRoute: ImagesRoute,
   InputsRoute: InputsRoute,
   LinksRoute: LinksRoute,

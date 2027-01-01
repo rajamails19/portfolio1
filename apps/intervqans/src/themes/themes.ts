@@ -3,6 +3,7 @@ import coder from "@/assets/founder-coder.jpg";
 import rocket from "@/assets/founder-rocket.jpg";
 import creative from "@/assets/founder-creative.jpg";
 import mentor from "@/assets/founder-mentor.jpg";
+import friend from "@/assets/mascot.jpg";
 import heroNoir from "@/assets/hero.jpg";
 
 import chaatSamosa from "@/assets/chaat-samosa.jpg";
@@ -97,6 +98,17 @@ export const themes: Record<ThemeKey, ThemeDef> = {
           title: "Foundations, clarity, big picture",
           image: mentor,
           quote: "Before you build anything, understand what you're actually building on top of.",
+        },
+      },
+      "friends-talk": {
+        title: "Just Friends-Humans Talk",
+        tagline: "Plain talk between friends, no textbook stuff.",
+        emoji: "💬",
+        mascot: {
+          name: "The Friend",
+          title: "Just two humans talking",
+          image: friend,
+          quote: "Say it the way you'd tell a friend.",
         },
       },
       "code-concepts": {
