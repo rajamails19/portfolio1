@@ -1,3 +1,5 @@
+import type { Step } from "../steps";
+
 /**
  * Topic -> examples -> tabs -> slides.
  *
@@ -8,6 +10,7 @@
  * Each example is self-contained, so code from different sources is never mixed.
  */
 export type Slide =
+  | { kind: "steps"; label: string; steps: Step[] }
   | { kind: "image"; label: string; src: string; alt: string }
   | { kind: "code"; label: string; language: string; code: string };
 

@@ -17,6 +17,7 @@ import type { CodeConcept, Slide, TabKey } from "@/content/code-concepts/types";
 import { renderInline } from "@/lib/rich-text";
 import { CodeBlock } from "./CodeBlock";
 import { PhotoLightbox } from "./PhotoLightbox";
+import { StepList } from "./StepList";
 
 // Same order, icon and colour for every topic.
 const TABS: { key: TabKey; label: string; Icon: LucideIcon; color: string }[] = [
@@ -31,7 +32,7 @@ const INK = "oklch(0.16 0.02 60)";
 const arrow =
   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-foreground transition hover:bg-gold/25 disabled:opacity-25 disabled:hover:bg-gold/10";
 
-/** One tab's slides: pills to jump, a height-capped scrolling stage, previous / next. */
+/** One tab's slides: pills to jump, previous / next; code and pictures scroll in a capped box. */
 function Deck({ slides, color }: { slides: Slide[]; color: string }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -64,9 +65,14 @@ function Deck({ slides, color }: { slides: Slide[]; color: string }) {
 
       <div
         key={slide.label}
-        className="max-h-[72dvh] overflow-auto overscroll-contain rounded-2xl ring-1 ring-gold/20 animate-in fade-in slide-in-from-right-4 duration-300"
+        className={`rounded-2xl ring-1 ring-gold/20 animate-in fade-in slide-in-from-right-4 duration-300 ${
+          // Text is read top to bottom with the page, so it gets no inner scroll box.
+          slide.kind === "steps" ? "p-2 sm:p-4" : "max-h-[72dvh] overflow-auto overscroll-contain"
+        }`}
       >
-        {slide.kind === "code" ? (
+        {slide.kind === "steps" ? (
+          <StepList steps={slide.steps} color={color} />
+        ) : slide.kind === "code" ? (
           <div className="[&>div]:my-0">
             <CodeBlock language={slide.language} code={slide.code} />
           </div>
@@ -308,7 +314,13 @@ export function CodeConceptsView() {
 
       <div className="space-y-4">
         {codeConcepts.map((concept, i) => (
-          <Topic key={concept.id} concept={concept} number={i + 1} startOpen={i === 0} />
+          <Topic
+            key={concept.id}
+            concept={concept}
+            number={i + 1}
+            // With several topics they start closed, so the whole list is in view.
+            startOpen={codeConcepts.length === 1}
+          />
         ))}
       </div>
     </div>
